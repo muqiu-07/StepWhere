@@ -31,6 +31,8 @@
 # docs/CR/*.md 不是整目录归属：每个 CR 文件必须按提案人单独追加一条规则。
 # 当前文件：
 /docs/CR/CR-0001-ds-bootstrap.md @ds
+/docs/CR/CR-0003-p1-correct-cases.md @ds
+/docs/CR/CR-0002-amend-blueprint.md @ds
 # 后续格式（由 CODEX 在对应 CR 创建时追加，二选一）：
 # /docs/CR/CR-NNNN-<slug>.md @ds
 # /docs/CR/CR-NNNN-<slug>.md @codex

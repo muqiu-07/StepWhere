@@ -79,7 +79,7 @@ def build_hint(
                 hint_text = candidate
                 source = "model"
                 model_name = gateway.default_model()
-                prompt_version = "hint-v0"
+                prompt_version = "hint-v1"
 
     if hint_text is None:
         hint_text = TEMPLATES[first_error.error_type].format(k=first_error.k)

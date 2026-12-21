@@ -7,7 +7,9 @@ a differing theorem/formula word set used by the student, mapping ratio
 >= 0.55, then method.  Evidence quotes at most 80 student characters and never
 copies the reference expression; confidence is
 ``round(0.5 + 0.5 * (1 - ratio), 3)``.  The baseline never reads gold and
-never branches on ``case_id``.
+never branches on ``case_id``.  A model response with ``k=null`` is accepted
+only when ``error_type`` is also null, evidence is a non-empty string of at
+most 500 characters, and confidence is a number in ``[0, 1]``.
 """
 
 from __future__ import annotations
@@ -135,6 +137,12 @@ def _localize_from_model(
     student_steps: list[Step],
     case_id: str,
 ) -> tuple[str, FirstError | None] | None:
+    """Validate and map one strict model localize response.
+
+    For ``k=null``, return ``("no_error", None)`` only when ``error_type`` is
+    null and evidence/confidence still satisfy their value constraints.
+    """
+
     if not isinstance(raw, dict) or set(raw) != {
         "k",
         "error_type",
@@ -146,6 +154,16 @@ def _localize_from_model(
     error_type = raw.get("error_type")
     evidence = raw.get("evidence")
     confidence = raw.get("confidence")
+    if k is None:
+        if (
+            error_type is None
+            and isinstance(evidence, str)
+            and 1 <= len(evidence) <= 500
+            and _is_number(confidence)
+            and 0.0 <= float(confidence) <= 1.0
+        ):
+            return "no_error", None
+        return None
     if (
         error_type not in {"概念", "计算", "审题", "方法"}
         or not isinstance(evidence, str)
@@ -154,8 +172,6 @@ def _localize_from_model(
         or not 0.0 <= float(confidence) <= 1.0
     ):
         return None
-    if k is None:
-        return "no_error", None
     if not isinstance(k, int) or isinstance(k, bool):
         return None
     matching = [step for step in student_steps if step.seq == k]
