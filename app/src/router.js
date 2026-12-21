@@ -1,0 +1,18 @@
+import { createRouter, createWebHashHistory } from 'vue-router'
+import CapturePage from './pages/capture-page.vue'
+import ReviewPage from './pages/review-page.vue'
+import DiagnosePage from './pages/diagnose-page.vue'
+import RetryPage from './pages/retry-page.vue'
+
+const router = createRouter({
+  history: createWebHashHistory(),
+  routes: [
+    { path: '/', redirect: '/capture' },
+    { path: '/capture', component: CapturePage },
+    { path: '/review', component: ReviewPage },
+    { path: '/diagnose', component: DiagnosePage },
+    { path: '/retry', component: RetryPage },
+  ],
+})
+
+export default router
