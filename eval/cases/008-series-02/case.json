@@ -1,0 +1,104 @@
+{
+  "case": {
+    "case_id": "case_008",
+    "title": "级数题：比值法极限为 1 仍判收敛",
+    "subject": "calculus",
+    "stem": "判断级数 ∑_{n=2}^{∞} 1/(n ln n) 的敛散性。",
+    "case_type": "main",
+    "variant_of_case_id": null,
+    "reference_step_ids": [
+      "step_ref_008_1",
+      "step_ref_008_2",
+      "step_ref_008_3",
+      "step_ref_008_4"
+    ],
+    "difficulty": "medium",
+    "tags": [
+      "series",
+      "ratio-test",
+      "integral-test"
+    ],
+    "source": "seed",
+    "created_at": "2026-12-21T09:00:00+08:00",
+    "active": true
+  },
+  "reference_steps": [
+    {
+      "step_id": "step_ref_008_1",
+      "case_id": "case_008",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 1,
+      "content": "通项 a_n = 1/(n ln n) 对 n ≥ 2 为正。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-21T09:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_008_2",
+      "case_id": "case_008",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 2,
+      "content": "这是正项级数。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-21T09:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_008_3",
+      "case_id": "case_008",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 3,
+      "content": "相邻项之比 a_{n+1}/a_n = n ln n / ((n+1) ln(n+1))。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-21T09:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_008_4",
+      "case_id": "case_008",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 4,
+      "content": "该比值的极限等于 1，比值法无法判定；改用积分法可得级数发散。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-21T09:00:00+08:00"
+    }
+  ],
+  "student_raw_input": "通项 a_n = 1/(n ln n) 对 n ≥ 2 为正。\n这是正项级数。\n相邻项之比 a_{n+1}/a_n = n ln n / ((n+1) ln(n+1))。\n该比值的极限等于 1，所以原级数收敛。",
+  "gold": {
+    "student_steps": [
+      {
+        "seq": 1,
+        "content": "通项 a_n = 1/(n ln n) 对 n ≥ 2 为正。"
+      },
+      {
+        "seq": 2,
+        "content": "这是正项级数。"
+      },
+      {
+        "seq": 3,
+        "content": "相邻项之比 a_{n+1}/a_n = n ln n / ((n+1) ln(n+1))。"
+      },
+      {
+        "seq": 4,
+        "content": "该比值的极限等于 1，所以原级数收敛。"
+      }
+    ],
+    "first_error": {
+      "k": 4,
+      "error_type": "方法"
+    }
+  }
+}

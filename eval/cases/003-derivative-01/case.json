@@ -1,0 +1,103 @@
+{
+  "case": {
+    "case_id": "case_003",
+    "title": "导数题：乘积求导漏项",
+    "subject": "calculus",
+    "stem": "设 f(x) = x^2 e^x，求 f'(x)，并求 f'(1)。",
+    "case_type": "main",
+    "variant_of_case_id": null,
+    "reference_step_ids": [
+      "step_ref_003_1",
+      "step_ref_003_2",
+      "step_ref_003_3",
+      "step_ref_003_4"
+    ],
+    "difficulty": "easy",
+    "tags": [
+      "derivative",
+      "product-rule"
+    ],
+    "source": "seed",
+    "created_at": "2026-12-21T09:00:00+08:00",
+    "active": true
+  },
+  "reference_steps": [
+    {
+      "step_id": "step_ref_003_1",
+      "case_id": "case_003",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 1,
+      "content": "设 f(x) = x^2 e^x。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-21T09:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_003_2",
+      "case_id": "case_003",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 2,
+      "content": "由乘积求导法则，f'(x) = 2x e^x + x^2 e^x。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-21T09:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_003_3",
+      "case_id": "case_003",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 3,
+      "content": "提取公因式，f'(x) = x e^x (x + 2)。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-21T09:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_003_4",
+      "case_id": "case_003",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 4,
+      "content": "代入 x = 1，得 f'(1) = 3e。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-21T09:00:00+08:00"
+    }
+  ],
+  "student_raw_input": "设 f(x) = x^2 e^x。\n由乘积求导法则，f'(x) = 2x e^x。\n所以 f'(x) = 2x e^x。\n代入 x = 1，得 f'(1) = 2e。",
+  "gold": {
+    "student_steps": [
+      {
+        "seq": 1,
+        "content": "设 f(x) = x^2 e^x。"
+      },
+      {
+        "seq": 2,
+        "content": "由乘积求导法则，f'(x) = 2x e^x。"
+      },
+      {
+        "seq": 3,
+        "content": "所以 f'(x) = 2x e^x。"
+      },
+      {
+        "seq": 4,
+        "content": "代入 x = 1，得 f'(1) = 2e。"
+      }
+    ],
+    "first_error": {
+      "k": 2,
+      "error_type": "计算"
+    }
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "case": {
+    "case_id": "case_001",
+    "title": "极限题：差式中的等价无穷小误用",
+    "subject": "calculus",
+    "stem": "求极限：当 x→0 时，(sin x - x) / x^3 的值。",
+    "case_type": "main",
+    "variant_of_case_id": null,
+    "reference_step_ids": [
+      "step_ref_001_1",
+      "step_ref_001_2",
+      "step_ref_001_3",
+      "step_ref_001_4"
+    ],
+    "difficulty": "easy",
+    "tags": [
+      "limit",
+      "taylor",
+      "equivalent-infinitesimal"
+    ],
+    "source": "seed",
+    "created_at": "2026-12-21T09:00:00+08:00",
+    "active": true
+  },
+  "reference_steps": [
+    {
+      "step_id": "step_ref_001_1",
+      "case_id": "case_001",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 1,
+      "content": "原式是 0/0 型未定式。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-21T09:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_001_2",
+      "case_id": "case_001",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 2,
+      "content": "用泰勒展开：sin x = x - x^3/6 + o(x^3)。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-21T09:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_001_3",
+      "case_id": "case_001",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 3,
+      "content": "代入得原式 = (-x^3/6 + o(x^3)) / x^3。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-21T09:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_001_4",
+      "case_id": "case_001",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 4,
+      "content": "取极限得 -1/6。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-21T09:00:00+08:00"
+    }
+  ],
+  "student_raw_input": "原式是 0/0 型未定式。\n由等价无穷小 sin x ~ x，直接替换分子中的 sin x。\n代入得原式 = (x - x) / x^3。\n取极限得 0。",
+  "gold": {
+    "student_steps": [
+      {
+        "seq": 1,
+        "content": "原式是 0/0 型未定式。"
+      },
+      {
+        "seq": 2,
+        "content": "由等价无穷小 sin x ~ x，直接替换分子中的 sin x。"
+      },
+      {
+        "seq": 3,
+        "content": "代入得原式 = (x - x) / x^3。"
+      },
+      {
+        "seq": 4,
+        "content": "取极限得 0。"
+      }
+    ],
+    "first_error": {
+      "k": 2,
+      "error_type": "概念"
+    }
+  }
+}

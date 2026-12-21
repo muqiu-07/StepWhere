@@ -1,0 +1,103 @@
+{
+  "case": {
+    "case_id": "case_002",
+    "title": "极限题：等价无穷小后的约分错误",
+    "subject": "calculus",
+    "stem": "求极限：当 x→0 时，(1 - cos x) / x^2 的值。",
+    "case_type": "main",
+    "variant_of_case_id": null,
+    "reference_step_ids": [
+      "step_ref_002_1",
+      "step_ref_002_2",
+      "step_ref_002_3",
+      "step_ref_002_4"
+    ],
+    "difficulty": "medium",
+    "tags": [
+      "limit",
+      "equivalent-infinitesimal"
+    ],
+    "source": "seed",
+    "created_at": "2026-12-21T09:00:00+08:00",
+    "active": true
+  },
+  "reference_steps": [
+    {
+      "step_id": "step_ref_002_1",
+      "case_id": "case_002",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 1,
+      "content": "当 x→0 时，1 - cos x 与 x^2/2 是等价无穷小。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-21T09:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_002_2",
+      "case_id": "case_002",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 2,
+      "content": "因此原式 = (x^2/2) / x^2。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-21T09:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_002_3",
+      "case_id": "case_002",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 3,
+      "content": "约分得原式 = 1/2。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-21T09:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_002_4",
+      "case_id": "case_002",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 4,
+      "content": "所以该极限为 1/2。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-21T09:00:00+08:00"
+    }
+  ],
+  "student_raw_input": "当 x→0 时，1 - cos x 与 x^2/2 是等价无穷小。\n因此原式 = (x^2/2) / x^2。\n约分得原式 = 2。\n所以该极限为 2。",
+  "gold": {
+    "student_steps": [
+      {
+        "seq": 1,
+        "content": "当 x→0 时，1 - cos x 与 x^2/2 是等价无穷小。"
+      },
+      {
+        "seq": 2,
+        "content": "因此原式 = (x^2/2) / x^2。"
+      },
+      {
+        "seq": 3,
+        "content": "约分得原式 = 2。"
+      },
+      {
+        "seq": 4,
+        "content": "所以该极限为 2。"
+      }
+    ],
+    "first_error": {
+      "k": 3,
+      "error_type": "计算"
+    }
+  }
+}

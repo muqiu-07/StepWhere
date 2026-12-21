@@ -1,0 +1,104 @@
+{
+  "case": {
+    "case_id": "case_005",
+    "title": "积分题：无界点处套用牛顿-莱布尼茨公式",
+    "subject": "calculus",
+    "stem": "计算积分：∫_{-1}^{1} (1/x^2) dx。",
+    "case_type": "main",
+    "variant_of_case_id": null,
+    "reference_step_ids": [
+      "step_ref_005_1",
+      "step_ref_005_2",
+      "step_ref_005_3",
+      "step_ref_005_4"
+    ],
+    "difficulty": "medium",
+    "tags": [
+      "integral",
+      "improper-integral",
+      "convergence"
+    ],
+    "source": "seed",
+    "created_at": "2026-12-21T09:00:00+08:00",
+    "active": true
+  },
+  "reference_steps": [
+    {
+      "step_id": "step_ref_005_1",
+      "case_id": "case_005",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 1,
+      "content": "被积函数 1/x^2 在区间 [-1,1] 上除 x = 0 外有定义。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-21T09:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_005_2",
+      "case_id": "case_005",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 2,
+      "content": "它的一个原函数是 -1/x。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-21T09:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_005_3",
+      "case_id": "case_005",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 3,
+      "content": "x = 0 是区间内部的无穷间断点，因此该积分是反常积分。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-21T09:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_005_4",
+      "case_id": "case_005",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 4,
+      "content": "该反常积分在 x = 0 处发散，不收敛，不能直接代入上下限。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-21T09:00:00+08:00"
+    }
+  ],
+  "student_raw_input": "被积函数 1/x^2 在区间 [-1,1] 上除 x = 0 外有定义。\n它的一个原函数是 -1/x。\nx = 0 是区间内部的无穷间断点，因此该积分是反常积分。\n该积分在区间上收敛，按牛顿-莱布尼茨法则直接代入，得原积分 = -1 - 1 = -2。",
+  "gold": {
+    "student_steps": [
+      {
+        "seq": 1,
+        "content": "被积函数 1/x^2 在区间 [-1,1] 上除 x = 0 外有定义。"
+      },
+      {
+        "seq": 2,
+        "content": "它的一个原函数是 -1/x。"
+      },
+      {
+        "seq": 3,
+        "content": "x = 0 是区间内部的无穷间断点，因此该积分是反常积分。"
+      },
+      {
+        "seq": 4,
+        "content": "该积分在区间上收敛，按牛顿-莱布尼茨法则直接代入，得原积分 = -1 - 1 = -2。"
+      }
+    ],
+    "first_error": {
+      "k": 4,
+      "error_type": "概念"
+    }
+  }
+}
