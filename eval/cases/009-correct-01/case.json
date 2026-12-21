@@ -1,0 +1,100 @@
+{
+  "case": {
+    "case_id": "case_009",
+    "title": "极限题：等价无穷小求正弦比",
+    "subject": "calculus",
+    "stem": "求极限：当 x→0 时，(sin 3x) / (5x) 的值。",
+    "case_type": "main",
+    "variant_of_case_id": null,
+    "reference_step_ids": [
+      "step_ref_009_1",
+      "step_ref_009_2",
+      "step_ref_009_3",
+      "step_ref_009_4"
+    ],
+    "difficulty": "easy",
+    "tags": [
+      "limit",
+      "equivalent-infinitesimal"
+    ],
+    "source": "seed",
+    "created_at": "2026-12-21T09:00:00+08:00",
+    "active": true
+  },
+  "reference_steps": [
+    {
+      "step_id": "step_ref_009_1",
+      "case_id": "case_009",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 1,
+      "content": "当 x→0 时，sin 3x 与 3x 是等价无穷小。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-21T09:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_009_2",
+      "case_id": "case_009",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 2,
+      "content": "因此原式 = (3x)/(5x)。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-21T09:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_009_3",
+      "case_id": "case_009",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 3,
+      "content": "约分得原式 = 3/5。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-21T09:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_009_4",
+      "case_id": "case_009",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 4,
+      "content": "所以该极限为 3/5。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-21T09:00:00+08:00"
+    }
+  ],
+  "student_raw_input": "当 x→0 时，sin 3x 与 3x 是等价无穷小。\n因此原式 = (3x)/(5x)。\n约分得原式 = 3/5。\n所以该极限为 3/5。",
+  "gold": {
+    "student_steps": [
+      {
+        "seq": 1,
+        "content": "当 x→0 时，sin 3x 与 3x 是等价无穷小。"
+      },
+      {
+        "seq": 2,
+        "content": "因此原式 = (3x)/(5x)。"
+      },
+      {
+        "seq": 3,
+        "content": "约分得原式 = 3/5。"
+      },
+      {
+        "seq": 4,
+        "content": "所以该极限为 3/5。"
+      }
+    ],
+    "first_error": null
+  }
+}

@@ -35,7 +35,7 @@
 只允许输出下面形状的一个 JSON 对象（此形状不是让你加 markdown 围栏）：
 
 ```json
-{"k":null,"error_type":null,"evidence":"","confidence":0.0}
+{"k":null,"error_type":null,"evidence":"<1–2句依据；无错时写固定句>","confidence":0.0}
 ```
 
 逐字段约束：

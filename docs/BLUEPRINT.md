@@ -142,7 +142,7 @@ StepWhere 要让学习者完成一条可追溯的学习闭环：
 | 阶段 | 日期 | 产出 | 可测验收（计划） |
 |---|---|---|---|
 | P0 地基 | 2026-12-20 ~ 2026-12-22 | CR-0001 引导；COLLAB、data_model、BLUEPRINT、DS 自审；CODEX 可行性审查、CODEOWNERS、AGENTS、README | 分支 `main`、首个提交存在、`git status --short` 为空；四份文档齐；文件清单 owner 唯一；无实现代码、无 `.env` 被追踪；CODEX 可行性审查明确列出环境与排期风险 |
-| P1 文本主链 | 2026-12-23 ~ 2026-12-29 | FastAPI 文本链路、手动输入、校对、对齐、locate/hint/verify、SQLite、Web 四页骨架（capture/review/diagnose/retry，日志页在 P2）、四个模型 Prompt、8 个诊断夹具、harness 骨架、项目计划 v0.1 初稿 | 用 001–008 手动文本在 Web 完成七步，刷新/重启后数据仍在；接口对象通过 schema 检查；`Hint.scope=step_only` 且 `target_step_id` 等于 `FirstError.step_id`；harness 能运行并报告 001–008，报告须给出 n 与分母，首错指标分列 k 命中率与类型一致率，不伪造指标；`docs/project-plan.md` v0.1 初稿于 12-29 前落盘 |
+| P1 文本主链 | 2026-12-23 ~ 2026-12-29 | FastAPI 文本链路、手动输入、校对、对齐、locate/hint/verify、SQLite、Web 四页骨架（capture/review/diagnose/retry，日志页在 P2）、四个模型 Prompt、10 个诊断夹具（含 2 例正确类 009/010）、harness 骨架、项目计划 v0.1 初稿 | 用 001–008 手动文本在 Web 完成七步，刷新/重启后数据仍在；接口对象通过 schema 检查；`Hint.scope=step_only` 且 `target_step_id` 等于 `FirstError.step_id`；harness 能运行并报告 001–010，报告须给出 n 与分母，首错指标分列 k 命中率与类型一致率，不伪造指标；`docs/project-plan.md` v0.1 初稿于 12-29 前落盘 |
 | P2 完整闭环 | 2026-12-30 ~ 2027-01-05 | 相机/相册与 OCR（含手动兜底）、Android 壳、变式与日志页、演示模式、夹具补到 ≥20 例（正确解答类 ≥5 例）、指标 1–3 与埋点、降级路径；批量评测由 DS 使用 eval/harness 编排执行、报告写入 eval/reports/ | Android debug 包可构建并在 CODEX 确认的 JDK/SDK 环境安装；后端断开时显示演示模式且不写库；低置信度触发用户选步；夹具 ≥20 例且正确解答类 ≥5 例可运行；变式状态可写入 `MistakePattern`；三指标有 n/分母/排除项，k 命中率与类型一致率分列；质量门槛待 P1 基线后确定，不预先写死；报告写入 eval/reports/ |
 | P3 收口与提交 | 2027-01-06 ~ 2027-01-11 | 最终 APK、项目计划书定稿、≥20 例评测报告（正确解答类 ≥5 例）、匿名检查、演示彩排、冻结 | 交付物无校名/姓名/学号/个人邮箱；项目计划书定稿与 Android 包齐备；最终评测报告覆盖 ≥20 例、正确解答类 ≥5 例，且只引用实际运行数字；从干净检出可复现；P3 不晚于 1/11；提交 1/12；1/13 高数期末 |
 
@@ -219,8 +219,8 @@ StepWhere 要让学习者完成一条可追溯的学习闭环：
 | 60 | `eval/cases/006-integral-02/case.json` | DS | P1 | 否 | 否 |
 | 61 | `eval/cases/007-series-01/case.json` | DS | P1 | 否 | 否 |
 | 62 | `eval/cases/008-series-02/case.json` | DS | P1 | 否 | 否 |
-| 63 | `eval/cases/009-correct-01/case.json` | DS | P2 | 否 | 否 |
-| 64 | `eval/cases/010-correct-02/case.json` | DS | P2 | 否 | 否 |
+| 63 | `eval/cases/009-correct-01/case.json` | DS | P1 | 否 | 否 |
+| 64 | `eval/cases/010-correct-02/case.json` | DS | P1 | 否 | 否 |
 | 65 | `eval/cases/011-variant-limit-01/case.json` | DS | P2 | 否 | 否 |
 | 66 | `eval/cases/012-variant-integral-01/case.json` | DS | P2 | 否 | 否 |
 | 67 | `docs/project-plan.md` | DS | P1 初稿 / P3 定稿 | 否 | 否 |
@@ -232,7 +232,8 @@ StepWhere 要让学习者完成一条可追溯的学习闭环：
 | 73 | `eval/cases/018-series-03/case.json` | DS | P2 | 否 | 否 |
 | 74 | `eval/cases/019-derivative-04/case.json` | DS | P2 | 否 | 否 |
 | 75 | `eval/cases/020-integral-04/case.json` | DS | P2 | 否 | 否 |
-| 76 | `eval/reports/README.md` | DS | P2 | 否 | 否 |
+| 76 | `eval/reports/README.md` | DS | P1 | 否 | 否 |
+| 77 | `eval/reports/p1-baseline-local.md` | DS | P1 | 否 | 否 |
 
 生成物说明：`app/android/**` 由 Capacitor 生成，整体归 CODEX，不逐文件纳入本表；`app/package-lock.json` 由 npm 生成，归 CODEX；运行时 SQLite 文件不入库（具体位置与忽略规则待 CODEX 会签）。
 
