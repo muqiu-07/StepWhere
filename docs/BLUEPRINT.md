@@ -2,12 +2,12 @@
 
 | 项目 | 内容 |
 |---|---|
-| 版本 | v0 |
+| 版本 | v0.1 |
 | 状态 | 待冻结 |
 | 写入者 | DS |
 | 会签 | CODEX（待） |
-| 依赖 | `docs/COLLAB.md` v0、`docs/contracts/data_model.md` v0 |
-| 最后更新 | 2026-12-20 |
+| 依赖 | `docs/COLLAB.md` v0.1、`docs/contracts/data_model.md` v0.1 |
+| 最后更新 | 2026-12-21 |
 
 > 本文件是计划，不是完成声明。除文件清单标为“本步已创建”的文档外，代码、评测数据、Android 构建、模型接入和指标均**未验证**。文件归属以 `docs/COLLAB.md` 为准；冲突时以 COLLAB 为准并记入 DS 审查。
 
@@ -142,17 +142,18 @@ StepWhere 要让学习者完成一条可追溯的学习闭环：
 | 阶段 | 日期 | 产出 | 可测验收（计划） |
 |---|---|---|---|
 | P0 地基 | 2026-12-20 ~ 2026-12-22 | CR-0001 引导；COLLAB、data_model、BLUEPRINT、DS 自审；CODEX 可行性审查、CODEOWNERS、AGENTS、README | 分支 `main`、首个提交存在、`git status --short` 为空；四份文档齐；文件清单 owner 唯一；无实现代码、无 `.env` 被追踪；CODEX 可行性审查明确列出环境与排期风险 |
-| P1 文本主链 | 2026-12-23 ~ 2026-12-29 | FastAPI 文本链路、手动输入、校对、对齐、locate/hint/verify、SQLite、Web 五页骨架、四个模型 Prompt、8 个诊断夹具、harness 骨架 | 用 001–008 手动文本在 Web 完成七步，刷新/重启后数据仍在；接口对象通过 schema 检查；`Hint.scope=step_only` 且 `target_step_id` 等于 `FirstError.step_id`；harness 能运行并报告 001–008，不伪造指标 |
-| P2 完整闭环 | 2026-12-30 ~ 2027-01-05 | 相机/相册与 OCR（含手动兜底）、Android 壳、变式与日志页、演示模式、12 个夹具、指标 1–3 与埋点、降级路径 | Android debug 包可构建并在 CODEX 确认的 JDK/SDK 环境安装；后端断开时显示演示模式且不写库；低置信度触发用户选步；12 个夹具可运行；变式状态可写入 `MistakePattern`；三指标有 n/分母/排除项。质量初标：切分精确匹配 ≥80%、首错（k+类型）≥60%、误报 ≤25%（待 CODEX 会签） |
-| P3 收口与提交 | 2027-01-06 ~ 2027-01-11 | 最终 APK、项目计划书、12 例评测报告、匿名检查、演示彩排、冻结 | 交付物无校名/姓名/学号/个人邮箱；项目计划书与 Android 包齐备；最终评测报告只引用实际运行数字；从干净检出可复现；P3 不晚于 1/11；提交 1/12；1/13 高数期末 |
+| P1 文本主链 | 2026-12-23 ~ 2026-12-29 | FastAPI 文本链路、手动输入、校对、对齐、locate/hint/verify、SQLite、Web 四页骨架（capture/review/diagnose/retry，日志页在 P2）、四个模型 Prompt、8 个诊断夹具、harness 骨架、项目计划 v0.1 初稿 | 用 001–008 手动文本在 Web 完成七步，刷新/重启后数据仍在；接口对象通过 schema 检查；`Hint.scope=step_only` 且 `target_step_id` 等于 `FirstError.step_id`；harness 能运行并报告 001–008，报告须给出 n 与分母，首错指标分列 k 命中率与类型一致率，不伪造指标；`docs/project-plan.md` v0.1 初稿于 12-29 前落盘 |
+| P2 完整闭环 | 2026-12-30 ~ 2027-01-05 | 相机/相册与 OCR（含手动兜底）、Android 壳、变式与日志页、演示模式、夹具补到 ≥20 例（正确解答类 ≥5 例）、指标 1–3 与埋点、降级路径；批量评测由 DS 使用 eval/harness 编排执行、报告写入 eval/reports/ | Android debug 包可构建并在 CODEX 确认的 JDK/SDK 环境安装；后端断开时显示演示模式且不写库；低置信度触发用户选步；夹具 ≥20 例且正确解答类 ≥5 例可运行；变式状态可写入 `MistakePattern`；三指标有 n/分母/排除项，k 命中率与类型一致率分列；质量门槛待 P1 基线后确定，不预先写死；报告写入 eval/reports/ |
+| P3 收口与提交 | 2027-01-06 ~ 2027-01-11 | 最终 APK、项目计划书定稿、≥20 例评测报告（正确解答类 ≥5 例）、匿名检查、演示彩排、冻结 | 交付物无校名/姓名/学号/个人邮箱；项目计划书定稿与 Android 包齐备；最终评测报告覆盖 ≥20 例、正确解答类 ≥5 例，且只引用实际运行数字；从干净检出可复现；P3 不晚于 1/11；提交 1/12；1/13 高数期末 |
 
+- 分工口径：代码/脚本/构建=CODEX；prompt/夹具/批量评测编排与报告=DS。
 - 截止时间：2027-01-15 18:00；本项目计划在 1/12 提交，不把截止日当缓冲。
 - 指标 4（提示后独立重做正确率）和指标 5（7 日留存）在 P3 前只能验证字段、查询和埋点；**没有真实用户样本，不能声称已达成留存**。
-- 三指标初标是待验证门槛，不是已有结果；若 P2 基线未达到，P3 只调整实现或如实记录差距，不修改金标凑数。
+- 质量门槛不预先写死；P1 只出基线，待 P1 基线后由负责人结合 CODEX 会签确定最终门槛（CR-0002）。
 
 ## 6. 完整文件清单与 owner
 
-本表列出计划创建的每个手工编写文件；“顺序”只表达依赖，不要求串行开发。`server/prompts/**`、`eval/cases/**`、`docs/**`、`app/src/fixtures/**` 为 DS；其余代码/配置归 CODEX。`server/prompts` 和 `app` 下的实现文件本轮均未创建。
+本表列出计划创建的每个手工编写文件；“顺序”只表达依赖，不要求串行开发。`server/prompts/**`、`eval/cases/**`、`eval/reports/**`、`docs/**`、`app/src/fixtures/**` 为 DS；其余代码/配置归 CODEX。`server/prompts` 和 `app` 下的实现文件本轮均未创建。
 
 | 顺序 | 路径 | 唯一 owner | 计划阶段 | P0 必须 | 本步已创建 |
 |---:|---|---|---|---|---|
@@ -222,7 +223,16 @@ StepWhere 要让学习者完成一条可追溯的学习闭环：
 | 64 | `eval/cases/010-correct-02/case.json` | DS | P2 | 否 | 否 |
 | 65 | `eval/cases/011-variant-limit-01/case.json` | DS | P2 | 否 | 否 |
 | 66 | `eval/cases/012-variant-integral-01/case.json` | DS | P2 | 否 | 否 |
-| 67 | `docs/project-plan.md` | DS | P3 | 否 | 否 |
+| 67 | `docs/project-plan.md` | DS | P1 初稿 / P3 定稿 | 否 | 否 |
+| 68 | `eval/cases/013-correct-03/case.json` | DS | P2 | 否 | 否 |
+| 69 | `eval/cases/014-correct-04/case.json` | DS | P2 | 否 | 否 |
+| 70 | `eval/cases/015-correct-05/case.json` | DS | P2 | 否 | 否 |
+| 71 | `eval/cases/016-derivative-03/case.json` | DS | P2 | 否 | 否 |
+| 72 | `eval/cases/017-integral-03/case.json` | DS | P2 | 否 | 否 |
+| 73 | `eval/cases/018-series-03/case.json` | DS | P2 | 否 | 否 |
+| 74 | `eval/cases/019-derivative-04/case.json` | DS | P2 | 否 | 否 |
+| 75 | `eval/cases/020-integral-04/case.json` | DS | P2 | 否 | 否 |
+| 76 | `eval/reports/README.md` | DS | P2 | 否 | 否 |
 
 生成物说明：`app/android/**` 由 Capacitor 生成，整体归 CODEX，不逐文件纳入本表；`app/package-lock.json` 由 npm 生成，归 CODEX；运行时 SQLite 文件不入库（具体位置与忽略规则待 CODEX 会签）。
 
@@ -233,9 +243,9 @@ StepWhere 要让学习者完成一条可追溯的学习闭环：
 3. **[待 CODEX 会签]** `CODEOWNERS` 的角色句柄如何映射为平台可识别的 owner；这份表以 COLLAB 为最终依据。
 4. **[待 CODEX 会签]** Android 最低 API、Capacitor 版本与构建产物路径，不凭猜测写入项目计划。
 5. **[待 CODEX 会签]** 模型/OCR 供应方、调用方式、超时/重试和离线替身；Prompt 文件由 DS 提供，密钥只从环境变量读取。
-6. **[待 CODEX 会签]** 12 个评测夹具是否足以做工程回归；三指标初标（80%/60%/25%）是否可测，若样本量导致分母过小，应如实标注。
+6. **[已裁决：≥20 例、门槛后置]** 夹具规模与质量门槛（负责人批准，CR-0002）；P1 先出基线，P2 补到 ≥20 例且正确解答类 ≥5 例。
 7. **[待 CODEX 会签]** 运行时 SQLite 的存放位置与忽略规则、P2 生成式变式是否纳入；本步不修改 CR-0001 限定的 `.gitignore`。
-8. **[待 CODEX 会签]** `app/src/fixtures/**` 归 DS 的内容归属例外是否可接受；它只放演示用非代码数据。
+8. **[已确认（负责人批准）]** `app/src/fixtures/**` 归 DS；它只放演示用非代码数据。
 
 ## 8. 本阶段明确不做
 
