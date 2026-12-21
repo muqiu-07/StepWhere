@@ -54,6 +54,33 @@ button.danger {
   min-height: 100vh;
 }
 
+.app-shell.demo-active {
+  padding-top: 4.25rem;
+}
+
+.demo-banner {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  min-height: 3.5rem;
+  padding: 0.65rem 1rem;
+  color: #fff;
+  background: #8b3d2f;
+  box-shadow: 0 4px 18px rgb(0 0 0 / 20%);
+}
+
+.demo-banner button {
+  background: #fff6e9;
+  color: #5b281f;
+}
+
 .topbar {
   display: flex;
   flex-wrap: wrap;
@@ -245,6 +272,26 @@ textarea {
   display: block;
   margin-top: 0.25rem;
   font-size: 1.15rem;
+}
+
+.pattern-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.variant-card {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: #edf3ee;
+  border-radius: 12px;
+}
+
+.demo-readonly {
+  border-left: 5px solid #8b3d2f;
+  padding-left: 1rem;
 }
 
 @media (max-width: 680px) {

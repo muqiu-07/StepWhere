@@ -1,3 +1,9 @@
+import {
+  activateDemoMode,
+  leaveDemoMode,
+  probeBackend,
+} from './demo-mode.js'
+
 export const ATTEMPT_STORAGE_KEY = 'stepwhere_attempt_id'
 export const ATTEMPT_CHANGED_EVENT = 'stepwhere-attempt-changed'
 
@@ -62,7 +68,15 @@ async function request(path, options = {}) {
   if (options.body !== undefined && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json')
   }
-  const response = await fetch(path, { ...options, headers })
+  let response
+  try {
+    response = await fetch(path, { ...options, headers })
+  } catch {
+    activateDemoMode()
+    void probeBackend()
+    throw new Error('无法连接后端，已进入只读演示模式。')
+  }
+  leaveDemoMode()
   const text = await response.text()
   let payload = null
   if (text) {
@@ -123,4 +137,14 @@ export function retry(attemptId, steps) {
     method: 'POST',
     body: JSON.stringify({ steps }),
   })
+}
+
+export function assignVariant(attemptId) {
+  return request(`/api/attempts/${encodeURIComponent(attemptId)}/variant`, {
+    method: 'POST',
+  })
+}
+
+export function getMistakeLogs(learnerId) {
+  return request(`/api/learners/${encodeURIComponent(learnerId)}/mistakes`)
 }

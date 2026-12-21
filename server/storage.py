@@ -1,8 +1,8 @@
-"""SQLite persistence for StepWhere P1.
+"""SQLite persistence for StepWhere.
 
 The database is created lazily at ``STEPWHERE_DB_PATH`` (default:
-``server/data/stepwhere.sqlite3``).  Only cases, steps, attempts, aligns,
-first errors, and hints are persisted; MistakePattern is P2.
+``server/data/stepwhere.sqlite3``).  Runtime tables cover cases, steps,
+attempts, aligns, first errors, hints, and P2 mistake patterns.
 """
 
 from __future__ import annotations
@@ -18,7 +18,15 @@ from typing import Iterator
 
 from pydantic import ValidationError
 
-from server.schemas import Align, Attempt, Case, FirstError, Hint, Step
+from server.schemas import (
+    Align,
+    Attempt,
+    Case,
+    FirstError,
+    Hint,
+    MistakePattern,
+    Step,
+)
 
 
 LOGGER = logging.getLogger(__name__)
@@ -47,6 +55,10 @@ def new_hint_id() -> str:
 
 def new_learner_id() -> str:
     return f"anon_{secrets.token_hex(5)}"
+
+
+def new_pattern_id() -> str:
+    return f"mp_{secrets.token_hex(4)}"
 
 
 def database_path() -> Path:
@@ -172,6 +184,23 @@ def init_db() -> None:
             );
             CREATE INDEX IF NOT EXISTS idx_hints_attempt
                 ON hints(attempt_id);
+
+            CREATE TABLE IF NOT EXISTS mistake_patterns (
+                pattern_id TEXT PRIMARY KEY,
+                learner_id TEXT NOT NULL,
+                error_type TEXT NOT NULL,
+                concept_tag TEXT NOT NULL,
+                occurrence_count INTEGER NOT NULL,
+                case_ids TEXT NOT NULL,
+                variant_case_id TEXT,
+                variant_status TEXT NOT NULL,
+                variant_attempt_id TEXT,
+                first_seen_at TEXT NOT NULL,
+                last_seen_at TEXT NOT NULL,
+                UNIQUE (learner_id, error_type, concept_tag)
+            );
+            CREATE INDEX IF NOT EXISTS idx_mistake_patterns_learner
+                ON mistake_patterns(learner_id, last_seen_at);
             """
         )
 
@@ -649,3 +678,206 @@ def get_latest_hint(attempt_id: str) -> Hint | None:
     if row is None:
         return None
     return Hint.model_validate(dict(row))
+
+
+def _mistake_pattern_from_row(row: sqlite3.Row) -> MistakePattern:
+    return MistakePattern.model_validate(
+        {
+            "pattern_id": row["pattern_id"],
+            "learner_id": row["learner_id"],
+            "error_type": row["error_type"],
+            "concept_tag": row["concept_tag"],
+            "occurrence_count": row["occurrence_count"],
+            "case_ids": json.loads(row["case_ids"]),
+            "variant_case_id": row["variant_case_id"],
+            "variant_status": row["variant_status"],
+            "variant_attempt_id": row["variant_attempt_id"],
+            "first_seen_at": row["first_seen_at"],
+            "last_seen_at": row["last_seen_at"],
+        }
+    )
+
+
+def record_mistake_pattern(
+    learner_id: str, first_error: FirstError
+) -> MistakePattern | None:
+    """Aggregate one non-empty FirstError into the learner's mistake pattern."""
+
+    with _connect() as connection:
+        case_row = connection.execute(
+            "SELECT tags FROM cases WHERE case_id = ?", (first_error.case_id,)
+        ).fetchone()
+        if case_row is None:
+            return None
+        tags = json.loads(case_row["tags"])
+        concept_tag = next(
+            (
+                str(tag).strip()[:40]
+                for tag in tags
+                if isinstance(tag, str) and str(tag).strip()
+            ),
+            "未分类",
+        )
+        existing = connection.execute(
+            """
+            SELECT * FROM mistake_patterns
+            WHERE learner_id = ? AND error_type = ? AND concept_tag = ?
+            """,
+            (learner_id, first_error.error_type, concept_tag),
+        ).fetchone()
+        timestamp = first_error.created_at
+        if existing is None:
+            case_ids = [first_error.case_id]
+            connection.execute(
+                """
+                INSERT INTO mistake_patterns (
+                    pattern_id, learner_id, error_type, concept_tag,
+                    occurrence_count, case_ids, variant_case_id,
+                    variant_status, variant_attempt_id, first_seen_at,
+                    last_seen_at
+                ) VALUES (?, ?, ?, ?, 1, ?, NULL, 'not_assigned', NULL, ?, ?)
+                """,
+                (
+                    new_pattern_id(),
+                    learner_id,
+                    first_error.error_type,
+                    concept_tag,
+                    json.dumps(case_ids, ensure_ascii=False),
+                    timestamp,
+                    timestamp,
+                ),
+            )
+            pattern_id = connection.execute(
+                """
+                SELECT pattern_id FROM mistake_patterns
+                WHERE learner_id = ? AND error_type = ? AND concept_tag = ?
+                """,
+                (learner_id, first_error.error_type, concept_tag),
+            ).fetchone()["pattern_id"]
+        else:
+            case_ids = json.loads(existing["case_ids"])
+            if first_error.case_id not in case_ids:
+                case_ids.append(first_error.case_id)
+            last_seen_at = max(existing["last_seen_at"], timestamp)
+            connection.execute(
+                """
+                UPDATE mistake_patterns
+                SET occurrence_count = occurrence_count + 1,
+                    case_ids = ?, last_seen_at = ?
+                WHERE pattern_id = ?
+                """,
+                (
+                    json.dumps(case_ids, ensure_ascii=False),
+                    last_seen_at,
+                    existing["pattern_id"],
+                ),
+            )
+            pattern_id = existing["pattern_id"]
+        row = connection.execute(
+            "SELECT * FROM mistake_patterns WHERE pattern_id = ?", (pattern_id,)
+        ).fetchone()
+    return _mistake_pattern_from_row(row)
+
+
+def list_mistake_patterns(learner_id: str) -> list[MistakePattern]:
+    with _connect() as connection:
+        rows = connection.execute(
+            """
+            SELECT * FROM mistake_patterns
+            WHERE learner_id = ?
+            ORDER BY last_seen_at DESC, pattern_id
+            """,
+            (learner_id,),
+        ).fetchall()
+    return [_mistake_pattern_from_row(row) for row in rows]
+
+
+def list_mistake_patterns_for_case(
+    learner_id: str, case_id: str
+) -> list[MistakePattern]:
+    return [
+        pattern
+        for pattern in list_mistake_patterns(learner_id)
+        if case_id in pattern.case_ids
+    ]
+
+
+def list_active_variant_cases() -> list[Case]:
+    with _connect() as connection:
+        rows = connection.execute(
+            """
+            SELECT * FROM cases
+            WHERE case_type = 'variant' AND active = 1
+            ORDER BY case_id
+            """
+        ).fetchall()
+    return [_case_from_row(row) for row in rows]
+
+
+def assign_variant(
+    pattern_id: str, variant_case_id: str
+) -> MistakePattern | None:
+    """Assign a real variant without overwriting an existing assignment/result."""
+
+    with _connect() as connection:
+        existing = connection.execute(
+            "SELECT * FROM mistake_patterns WHERE pattern_id = ?", (pattern_id,)
+        ).fetchone()
+        if existing is None:
+            return None
+        if existing["variant_case_id"] is not None:
+            return _mistake_pattern_from_row(existing)
+        connection.execute(
+            """
+            UPDATE mistake_patterns
+            SET variant_case_id = ?, variant_status = 'assigned',
+                variant_attempt_id = NULL
+            WHERE pattern_id = ?
+            """,
+            (variant_case_id, pattern_id),
+        )
+        row = connection.execute(
+            "SELECT * FROM mistake_patterns WHERE pattern_id = ?", (pattern_id,)
+        ).fetchone()
+    return _mistake_pattern_from_row(row)
+
+
+def claim_variant_attempt(
+    learner_id: str, variant_case_id: str, attempt_id: str
+) -> int:
+    """Bind a newly created variant attempt to matching assigned patterns."""
+
+    with _connect() as connection:
+        cursor = connection.execute(
+            """
+            UPDATE mistake_patterns
+            SET variant_attempt_id = ?
+            WHERE learner_id = ? AND variant_case_id = ?
+              AND variant_status = 'assigned' AND variant_attempt_id IS NULL
+            """,
+            (attempt_id, learner_id, variant_case_id),
+        )
+    return cursor.rowcount
+
+
+def update_variant_result(
+    learner_id: str,
+    variant_case_id: str,
+    variant_attempt_id: str,
+    result: str,
+) -> int:
+    """Resolve assigned patterns from the variant chain's verify result."""
+
+    variant_status = "passed" if result == "correct" else "failed"
+    with _connect() as connection:
+        cursor = connection.execute(
+            """
+            UPDATE mistake_patterns
+            SET variant_status = ?
+            WHERE learner_id = ? AND variant_case_id = ?
+              AND variant_attempt_id = ?
+              AND variant_status IN ('assigned', 'failed')
+            """,
+            (variant_status, learner_id, variant_case_id, variant_attempt_id),
+        )
+    return cursor.rowcount

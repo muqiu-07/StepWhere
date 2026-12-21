@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from fastapi import APIRouter, HTTPException
 
 from server import storage
@@ -23,6 +25,7 @@ from server.schemas import (
 
 
 router = APIRouter()
+ERROR_TYPES = ("概念", "计算", "审题", "方法")
 
 
 def _get_attempt_or_404(attempt_id: str) -> Attempt:
@@ -79,6 +82,31 @@ def _derive_diagnosis_status(attempt_id: str) -> str | None:
     return "no_error"
 
 
+def _root_attempt_id(attempt_id: str) -> str:
+    current_id = attempt_id
+    visited: set[str] = set()
+    while current_id not in visited:
+        visited.add(current_id)
+        attempt = storage.get_attempt(current_id)
+        if attempt is None or attempt.parent_attempt_id is None:
+            break
+        current_id = attempt.parent_attempt_id
+    return current_id
+
+
+def _variant_summary(case) -> dict[str, str]:
+    return {
+        "case_id": case.case_id,
+        "title": case.title,
+        "stem": case.stem,
+    }
+
+
+@router.get("/api/health")
+def api_health() -> dict[str, bool]:
+    return {"ok": True}
+
+
 @router.get("/api/cases")
 def list_cases() -> list[dict[str, object]]:
     return storage.list_case_summaries()
@@ -95,8 +123,10 @@ def get_case(case_id: str) -> dict[str, object]:
 
 @router.post("/api/attempts")
 def create_attempt(payload: AttemptCreateRequest) -> dict[str, object]:
-    if storage.get_case(payload.case_id) is None:
+    loaded_case = storage.get_case(payload.case_id)
+    if loaded_case is None:
         raise HTTPException(status_code=404, detail="未找到该题目")
+    selected_case = loaded_case[0]
     attempt_id = storage.new_attempt_id()
     try:
         steps = split_steps(payload.raw_input, payload.case_id, attempt_id)
@@ -120,6 +150,10 @@ def create_attempt(payload: AttemptCreateRequest) -> dict[str, object]:
         result="pending",
     )
     storage.save_attempt_with_steps(attempt, steps)
+    if selected_case.case_type == "variant":
+        storage.claim_variant_attempt(
+            learner_id, payload.case_id, attempt.attempt_id
+        )
     return {"attempt": attempt, "steps": steps}
 
 
@@ -184,6 +218,8 @@ def diagnose_attempt(attempt_id: str) -> dict[str, object]:
         hint = build_hint(first_error, student_step)
 
     storage.replace_diagnosis_records(attempt_id, first_error, hint)
+    if first_error is not None:
+        storage.record_mistake_pattern(attempt.learner_id, first_error)
     storage.update_attempt_state(
         attempt_id,
         "hinted" if hint is not None else "diagnosed",
@@ -246,6 +282,12 @@ def retry_attempt(attempt_id: str, payload: StepsRequest) -> dict[str, object]:
     )
     child = child.model_copy(update={"result": outcome.result})
     storage.update_attempt_state(child.attempt_id, child.status, outcome.result)
+    storage.update_variant_result(
+        child.learner_id,
+        child.case_id,
+        _root_attempt_id(parent.attempt_id),
+        outcome.result,
+    )
 
     first_error: FirstError | None = None
     hint: Hint | None = None
@@ -289,10 +331,99 @@ def retry_attempt(attempt_id: str, payload: StepsRequest) -> dict[str, object]:
             )
             hint = build_hint(first_error, student_step)
         storage.replace_diagnosis_records(child.attempt_id, first_error, hint)
+        if first_error is not None:
+            storage.record_mistake_pattern(child.learner_id, first_error)
 
     return {
         "attempt": child,
         "result": outcome.result,
         "first_error": first_error,
         "hint": hint,
+    }
+
+
+@router.post("/api/attempts/{attempt_id}/variant")
+def assign_variant(attempt_id: str) -> dict[str, object]:
+    attempt = _get_attempt_or_404(attempt_id)
+    if attempt.status != "verified" or attempt.result != "correct":
+        raise HTTPException(
+            status_code=409, detail="只有验证正确的作答可以分配变式"
+        )
+
+    source_attempt = (
+        storage.get_attempt(attempt.parent_attempt_id)
+        if attempt.parent_attempt_id
+        else attempt
+    )
+    if source_attempt is None:
+        raise HTTPException(status_code=404, detail="未找到父作答")
+    source_loaded = storage.get_case(source_attempt.case_id)
+    if source_loaded is None:
+        raise HTTPException(status_code=404, detail="未找到原题目")
+    source_case = source_loaded[0]
+
+    patterns = storage.list_mistake_patterns_for_case(
+        attempt.learner_id, source_attempt.case_id
+    )
+    source_error = storage.get_latest_first_error(source_attempt.attempt_id)
+    if source_error is not None:
+        matching_patterns = [
+            pattern
+            for pattern in patterns
+            if pattern.error_type == source_error.error_type
+        ]
+        if matching_patterns:
+            patterns = matching_patterns
+    target_pattern = patterns[0] if patterns else None
+    if target_pattern is None:
+        return {"variant": None, "message": "暂无变式"}
+
+    if target_pattern.variant_case_id:
+        existing = storage.get_case(target_pattern.variant_case_id)
+        if existing is not None and existing[0].case_type == "variant":
+            return {
+                "variant": _variant_summary(existing[0]),
+                "message": "已有变式",
+            }
+
+    related_case_ids = {source_case.case_id}
+    if source_case.variant_of_case_id:
+        related_case_ids.add(source_case.variant_of_case_id)
+    variants = storage.list_active_variant_cases()
+    candidates = [
+        candidate
+        for candidate in variants
+        if candidate.case_id != source_case.case_id
+        and candidate.variant_of_case_id in related_case_ids
+    ]
+    if not candidates:
+        candidates = [
+            candidate
+            for candidate in variants
+            if target_pattern.error_type in candidate.tags
+            or target_pattern.concept_tag in candidate.tags
+        ]
+    if not candidates:
+        return {"variant": None, "message": "暂无变式"}
+
+    selected_variant = candidates[0]
+    storage.assign_variant(target_pattern.pattern_id, selected_variant.case_id)
+    return {
+        "variant": _variant_summary(selected_variant),
+        "message": "已分配变式",
+    }
+
+
+@router.get("/api/learners/{learner_id}/mistakes")
+def get_mistake_logs(learner_id: str) -> dict[str, object]:
+    if not re.fullmatch(r"anon_[a-z0-9]+", learner_id):
+        raise HTTPException(status_code=400, detail="learner_id 格式不正确")
+    patterns = storage.list_mistake_patterns(learner_id)
+    error_type_counts = {error_type: 0 for error_type in ERROR_TYPES}
+    for pattern in patterns:
+        error_type_counts[pattern.error_type] += pattern.occurrence_count
+    return {
+        "learner_id": learner_id,
+        "mistake_patterns": patterns,
+        "error_type_counts": error_type_counts,
     }

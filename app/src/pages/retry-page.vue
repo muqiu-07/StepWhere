@@ -1,7 +1,12 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { getAttempt, rememberAttemptId, retry } from '../api-client.js'
+import {
+  assignVariant,
+  getAttempt,
+  rememberAttemptId,
+  retry,
+} from '../api-client.js'
 import HintCard from '../components/hint-card.vue'
 import StepChain from '../components/step-chain.vue'
 import StepEditor from '../components/step-editor.vue'
@@ -18,6 +23,10 @@ const result = ref('')
 const error = ref('')
 const loading = ref(true)
 const submitting = ref(false)
+const variantLoading = ref(false)
+const variant = ref(null)
+const variantMessage = ref('')
+const variantError = ref('')
 let rowKey = 1
 
 const canSubmit = computed(
@@ -122,6 +131,29 @@ async function submitRewrite() {
   }
 }
 
+async function allocateVariant() {
+  variantLoading.value = true
+  variantError.value = ''
+  variantMessage.value = ''
+  try {
+    const response = await assignVariant(activeAttemptId.value)
+    variant.value = response.variant
+    variantMessage.value =
+      response.message || (response.variant ? '已分配变式' : '暂无变式')
+  } catch (err) {
+    variantError.value = err.message
+  } finally {
+    variantLoading.value = false
+  }
+}
+
+function startVariant() {
+  if (!variant.value) {
+    return
+  }
+  router.push({ path: '/capture', query: { case: variant.value.case_id } })
+}
+
 onMounted(loadAttempt)
 </script>
 
@@ -157,7 +189,19 @@ onMounted(loadAttempt)
     </div>
 
     <div v-if="result === 'correct'" class="card">
-      <h2>已修正（变式功能在 P2）</h2>
+      <p class="eyebrow">重写验证通过</p>
+      <h2>已修正</h2>
+      <button type="button" :disabled="variantLoading" @click="allocateVariant">
+        {{ variantLoading ? '正在匹配…' : '分配变式' }}
+      </button>
+      <p v-if="variantMessage" class="notice">{{ variantMessage }}</p>
+      <p v-if="variantError" class="error" role="alert">{{ variantError }}</p>
+      <div v-if="variant" class="variant-card">
+        <p class="eyebrow">{{ variant.case_id }}</p>
+        <h3>{{ variant.title }}</h3>
+        <p>{{ variant.stem }}</p>
+        <button type="button" @click="startVariant">进入变式采集</button>
+      </div>
     </div>
 
     <div v-else-if="result === 'incorrect'" class="card">

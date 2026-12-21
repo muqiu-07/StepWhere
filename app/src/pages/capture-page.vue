@@ -1,9 +1,10 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { createAttempt, getCases, rememberAttemptId } from '../api-client.js'
 
 const router = useRouter()
+const route = useRoute()
 const cases = ref([])
 const selectedCaseId = ref('')
 const rawInput = ref('')
@@ -27,7 +28,10 @@ async function loadCases() {
   try {
     cases.value = await getCases()
     if (cases.value.length) {
-      selectedCaseId.value = cases.value[0].case_id
+      const requested = String(route.query.case || '')
+      selectedCaseId.value = cases.value.some((item) => item.case_id === requested)
+        ? requested
+        : cases.value[0].case_id
     }
   } catch (err) {
     error.value = err.message

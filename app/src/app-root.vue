@@ -6,6 +6,15 @@ import {
   ATTEMPT_STORAGE_KEY,
   getRememberedAttemptId,
 } from './api-client.js'
+import {
+  demoCase,
+  demoState,
+  startDemoMonitoring,
+  stopDemoMonitoring,
+} from './demo-mode.js'
+import DemoBanner from './components/demo-banner.vue'
+import HintCard from './components/hint-card.vue'
+import StepChain from './components/step-chain.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -16,7 +25,9 @@ const steps = [
   { path: '/review', label: '校对' },
   { path: '/diagnose', label: '定位' },
   { path: '/retry', label: '重写' },
+  { path: '/log', label: '日志' },
 ]
+const protectedPaths = new Set(['/review', '/diagnose', '/retry'])
 
 function syncAttempt() {
   hasAttempt.value = Boolean(getRememberedAttemptId())
@@ -32,31 +43,40 @@ function handleStorage(event) {
 }
 
 function navigate(path, event) {
-  if (path !== '/capture' && !hasAttempt.value) {
-    event.preventDefault()
+  event.preventDefault()
+  if (demoState.demoMode) {
+    notice.value = '演示模式只读，恢复连接后才能继续操作。'
+    return
+  }
+  if (protectedPaths.has(path) && !hasAttempt.value) {
     notice.value = '请先完成采集并切分，再进入后续步骤。'
     return
   }
-  event.preventDefault()
+  notice.value = ''
   router.push(path)
 }
 
 const activePath = computed(() => route.path)
+const isDisabled = (path) =>
+  demoState.demoMode || (protectedPaths.has(path) && !hasAttempt.value)
 
 onMounted(() => {
   syncAttempt()
+  startDemoMonitoring()
   window.addEventListener(ATTEMPT_CHANGED_EVENT, syncAttempt)
   window.addEventListener('storage', handleStorage)
 })
 
 onBeforeUnmount(() => {
+  stopDemoMonitoring()
   window.removeEventListener(ATTEMPT_CHANGED_EVENT, syncAttempt)
   window.removeEventListener('storage', handleStorage)
 })
 </script>
 
 <template>
-  <div class="app-shell">
+  <div class="app-shell" :class="{ 'demo-active': demoState.demoMode }">
+    <DemoBanner />
     <header class="topbar">
       <div>
         <p class="eyebrow">可追溯的学习诊断</p>
@@ -70,7 +90,7 @@ onBeforeUnmount(() => {
           class="nav-item"
           :class="{
             active: activePath === item.path,
-            disabled: item.path !== '/capture' && !hasAttempt,
+            disabled: isDisabled(item.path),
           }"
           @click="navigate(item.path, $event)"
         >
@@ -79,8 +99,43 @@ onBeforeUnmount(() => {
       </nav>
     </header>
     <p v-if="notice" class="notice" role="status">{{ notice }}</p>
+
     <main class="page-container">
-      <router-view />
+      <div v-if="!demoState.ready" class="card">
+        <p class="muted">正在检查后端连接…</p>
+      </div>
+
+      <section v-else-if="demoState.demoMode" class="demo-readonly">
+        <div class="card">
+          <p class="eyebrow">只读示例</p>
+          <h2>{{ demoCase.case.title }}</h2>
+          <p>{{ demoCase.case.stem }}</p>
+          <p v-if="demoCase.notice && demoCase.notice !== demoState.notice" class="muted">
+            {{ demoCase.notice }}
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>学生步骤链</h3>
+          <StepChain :steps="demoCase.student_steps" />
+        </div>
+
+        <div v-if="demoCase.first_error" class="card">
+          <p class="eyebrow">首错示例</p>
+          <h3>从第 {{ demoCase.first_error.k }} 步开始错</h3>
+          <p><strong>错误类型：</strong>{{ demoCase.first_error.error_type }}</p>
+          <p><strong>证据：</strong>{{ demoCase.first_error.evidence }}</p>
+        </div>
+
+        <HintCard v-if="demoCase.hint" :hint="demoCase.hint" />
+
+        <details class="card">
+          <summary>参考步骤（只读）</summary>
+          <StepChain :steps="demoCase.reference_steps" />
+        </details>
+      </section>
+
+      <router-view v-else />
     </main>
   </div>
 </template>
