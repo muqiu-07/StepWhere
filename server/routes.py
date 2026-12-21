@@ -220,10 +220,22 @@ def diagnose_attempt(attempt_id: str) -> dict[str, object]:
     storage.replace_diagnosis_records(attempt_id, first_error, hint)
     if first_error is not None:
         storage.record_mistake_pattern(attempt.learner_id, first_error)
-    storage.update_attempt_state(
-        attempt_id,
-        "hinted" if hint is not None else "diagnosed",
-    )
+        storage.update_attempt_state(
+            attempt_id,
+            "hinted" if hint is not None else "diagnosed",
+        )
+    else:
+        resolved = storage.update_variant_result(
+            attempt.learner_id,
+            attempt.case_id,
+            _root_attempt_id(attempt_id),
+            "correct",
+        )
+        storage.update_attempt_state(
+            attempt_id,
+            "verified" if resolved else "diagnosed",
+            "correct" if resolved else None,
+        )
     return {
         "diagnosis_status": diagnosis_status,
         "align": align,
