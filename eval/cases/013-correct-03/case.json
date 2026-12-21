@@ -1,0 +1,82 @@
+{
+  "case": {
+    "case_id": "case_013",
+    "title": "积分题：定积分的基本计算",
+    "subject": "calculus",
+    "stem": "计算定积分：∫_0^1 (3x^2 + 2x) dx。",
+    "case_type": "main",
+    "variant_of_case_id": null,
+    "reference_step_ids": [
+      "step_ref_013_1",
+      "step_ref_013_2",
+      "step_ref_013_3"
+    ],
+    "difficulty": "easy",
+    "tags": [
+      "integral",
+      "definite-integral"
+    ],
+    "source": "seed",
+    "created_at": "2026-12-22T00:00:00+08:00",
+    "active": true
+  },
+  "reference_steps": [
+    {
+      "step_id": "step_ref_013_1",
+      "case_id": "case_013",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 1,
+      "content": "被积函数 3x^2 + 2x 的一个原函数是 x^3 + x^2。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-22T00:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_013_2",
+      "case_id": "case_013",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 2,
+      "content": "由牛顿-莱布尼茨公式，原积分 = [x^3 + x^2]_0^1。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-22T00:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_013_3",
+      "case_id": "case_013",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 3,
+      "content": "代入上下限得 1 + 1 = 2。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-22T00:00:00+08:00"
+    }
+  ],
+  "student_raw_input": "被积函数 3x^2 + 2x 的一个原函数是 x^3 + x^2。\n由牛顿-莱布尼茨公式，原积分 = [x^3 + x^2]_0^1。\n代入上下限得 1 + 1 = 2。",
+  "gold": {
+    "student_steps": [
+      {
+        "seq": 1,
+        "content": "被积函数 3x^2 + 2x 的一个原函数是 x^3 + x^2。"
+      },
+      {
+        "seq": 2,
+        "content": "由牛顿-莱布尼茨公式，原积分 = [x^3 + x^2]_0^1。"
+      },
+      {
+        "seq": 3,
+        "content": "代入上下限得 1 + 1 = 2。"
+      }
+    ],
+    "first_error": null
+  }
+}

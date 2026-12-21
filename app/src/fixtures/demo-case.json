@@ -1,0 +1,54 @@
+{
+  "notice": "演示模式：以下为预置演示内容，非真实诊断，不写入数据库",
+  "case": {
+    "case_id": "demo_001",
+    "title": "极限题：差式中的等价无穷小误用",
+    "stem": "求极限：当 x→0 时，(sin x - x) / x^3 的值。"
+  },
+  "reference_steps": [
+    {
+      "seq": 1,
+      "content": "原式是 0/0 型未定式。"
+    },
+    {
+      "seq": 2,
+      "content": "用泰勒展开：sin x = x - x^3/6 + o(x^3)。"
+    },
+    {
+      "seq": 3,
+      "content": "代入得原式 = (-x^3/6 + o(x^3)) / x^3。"
+    },
+    {
+      "seq": 4,
+      "content": "取极限得 -1/6。"
+    }
+  ],
+  "student_steps": [
+    {
+      "seq": 1,
+      "content": "原式是 0/0 型未定式。"
+    },
+    {
+      "seq": 2,
+      "content": "由等价无穷小 sin x ~ x，直接替换分子中的 sin x。"
+    },
+    {
+      "seq": 3,
+      "content": "代入得原式 = (x - x) / x^3。"
+    },
+    {
+      "seq": 4,
+      "content": "取极限得 0。"
+    }
+  ],
+  "first_error": {
+    "k": 2,
+    "error_type": "概念",
+    "evidence": "第 2 步与参考解不一致：你写的是「由等价无穷小 sin x ~ x，直接替换分子中的 sin x。」；该步依据用错或适用条件不符。"
+  },
+  "hint": {
+    "k": 2,
+    "scope": "step_only",
+    "hint_text": "第 2 步请核对定义或定理的适用条件，逐条确认这一步用了哪一条、前提是否满足。"
+  }
+}

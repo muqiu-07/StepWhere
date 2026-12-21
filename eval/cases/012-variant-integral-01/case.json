@@ -1,0 +1,84 @@
+{
+  "case": {
+    "case_id": "case_012",
+    "title": "积分题：抛物线下区域绕 y 轴的旋转体",
+    "subject": "calculus",
+    "stem": "设平面区域 D 由曲线 y = x^2（0 ≤ x ≤ 1）、直线 x = 1 与 x 轴围成。求 D 绕 y 轴旋转所得旋转体的体积。",
+    "case_type": "variant",
+    "variant_of_case_id": "case_006",
+    "reference_step_ids": [
+      "step_ref_012_1",
+      "step_ref_012_2",
+      "step_ref_012_3"
+    ],
+    "difficulty": "easy",
+    "tags": [
+      "integral",
+      "solid-of-revolution",
+      "shell-method",
+      "variant"
+    ],
+    "source": "seed",
+    "created_at": "2026-12-22T00:00:00+08:00",
+    "active": true
+  },
+  "reference_steps": [
+    {
+      "step_id": "step_ref_012_1",
+      "case_id": "case_012",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 1,
+      "content": "区域 D 可表示为 0 ≤ x ≤ 1，0 ≤ y ≤ x^2。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-22T00:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_012_2",
+      "case_id": "case_012",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 2,
+      "content": "绕 y 轴旋转，以 x 为半径、x^2 为高取柱壳：V = 2π∫_0^1 x·x^2 dx。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-22T00:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_012_3",
+      "case_id": "case_012",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 3,
+      "content": "计算得 V = 2π · (1/4) = π/2。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-22T00:00:00+08:00"
+    }
+  ],
+  "student_raw_input": "区域 D 可表示为 0 ≤ x ≤ 1，0 ≤ y ≤ x^2。\n绕 y 轴旋转，以 x 为半径、x^2 为高取柱壳：V = 2π∫_0^1 x·x^2 dx。\n计算得 V = 2π · (1/4) = π/2。",
+  "gold": {
+    "student_steps": [
+      {
+        "seq": 1,
+        "content": "区域 D 可表示为 0 ≤ x ≤ 1，0 ≤ y ≤ x^2。"
+      },
+      {
+        "seq": 2,
+        "content": "绕 y 轴旋转，以 x 为半径、x^2 为高取柱壳：V = 2π∫_0^1 x·x^2 dx。"
+      },
+      {
+        "seq": 3,
+        "content": "计算得 V = 2π · (1/4) = π/2。"
+      }
+    ],
+    "first_error": null
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "case": {
+    "case_id": "case_011",
+    "title": "极限题：正切与多项式之差的极限",
+    "subject": "calculus",
+    "stem": "求极限：当 x→0 时，(tan x - x) / x^3 的值。",
+    "case_type": "variant",
+    "variant_of_case_id": "case_001",
+    "reference_step_ids": [
+      "step_ref_011_1",
+      "step_ref_011_2",
+      "step_ref_011_3",
+      "step_ref_011_4"
+    ],
+    "difficulty": "easy",
+    "tags": [
+      "limit",
+      "taylor",
+      "equivalent-infinitesimal",
+      "variant"
+    ],
+    "source": "seed",
+    "created_at": "2026-12-22T00:00:00+08:00",
+    "active": true
+  },
+  "reference_steps": [
+    {
+      "step_id": "step_ref_011_1",
+      "case_id": "case_011",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 1,
+      "content": "原式是 0/0 型未定式。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-22T00:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_011_2",
+      "case_id": "case_011",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 2,
+      "content": "用泰勒展开：tan x = x + x^3/3 + o(x^3)。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-22T00:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_011_3",
+      "case_id": "case_011",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 3,
+      "content": "代入得原式 = (x^3/3 + o(x^3)) / x^3。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-22T00:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_011_4",
+      "case_id": "case_011",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 4,
+      "content": "取极限得 1/3。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-22T00:00:00+08:00"
+    }
+  ],
+  "student_raw_input": "原式是 0/0 型未定式。\n用泰勒展开：tan x = x + x^3/3 + o(x^3)。\n代入得原式 = (x^3/3 + o(x^3)) / x^3。\n取极限得 1/3。",
+  "gold": {
+    "student_steps": [
+      {
+        "seq": 1,
+        "content": "原式是 0/0 型未定式。"
+      },
+      {
+        "seq": 2,
+        "content": "用泰勒展开：tan x = x + x^3/3 + o(x^3)。"
+      },
+      {
+        "seq": 3,
+        "content": "代入得原式 = (x^3/3 + o(x^3)) / x^3。"
+      },
+      {
+        "seq": 4,
+        "content": "取极限得 1/3。"
+      }
+    ],
+    "first_error": null
+  }
+}

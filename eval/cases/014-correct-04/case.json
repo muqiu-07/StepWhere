@@ -1,0 +1,82 @@
+{
+  "case": {
+    "case_id": "case_014",
+    "title": "级数题：p 级数的收敛性",
+    "subject": "calculus",
+    "stem": "判断级数 ∑_{n=1}^{∞} 1/n^2 的敛散性。",
+    "case_type": "main",
+    "variant_of_case_id": null,
+    "reference_step_ids": [
+      "step_ref_014_1",
+      "step_ref_014_2",
+      "step_ref_014_3"
+    ],
+    "difficulty": "easy",
+    "tags": [
+      "series",
+      "p-series"
+    ],
+    "source": "seed",
+    "created_at": "2026-12-22T00:00:00+08:00",
+    "active": true
+  },
+  "reference_steps": [
+    {
+      "step_id": "step_ref_014_1",
+      "case_id": "case_014",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 1,
+      "content": "级数 ∑_{n=1}^{∞} 1/n^2 是 p = 2 的 p 级数。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-22T00:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_014_2",
+      "case_id": "case_014",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 2,
+      "content": "因为 p = 2 > 1，所以该 p 级数收敛。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-22T00:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_014_3",
+      "case_id": "case_014",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 3,
+      "content": "因此 ∑_{n=1}^{∞} 1/n^2 收敛。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-22T00:00:00+08:00"
+    }
+  ],
+  "student_raw_input": "级数 ∑_{n=1}^{∞} 1/n^2 是 p = 2 的 p 级数。\n因为 p = 2 > 1，所以该 p 级数收敛。\n因此 ∑_{n=1}^{∞} 1/n^2 收敛。",
+  "gold": {
+    "student_steps": [
+      {
+        "seq": 1,
+        "content": "级数 ∑_{n=1}^{∞} 1/n^2 是 p = 2 的 p 级数。"
+      },
+      {
+        "seq": 2,
+        "content": "因为 p = 2 > 1，所以该 p 级数收敛。"
+      },
+      {
+        "seq": 3,
+        "content": "因此 ∑_{n=1}^{∞} 1/n^2 收敛。"
+      }
+    ],
+    "first_error": null
+  }
+}

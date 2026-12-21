@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 |---|---|
 | 版本 | v1.0 |
-| 状态 | 已冻结（2026-12-21）；CR-0003 窄同步 |
+| 状态 | 已冻结（2026-12-21）；CR-0003、CR-0004 窄同步 |
 | 写入者 | DS |
 | 依赖 | `docs/contracts/data_model.md` v1.0、`docs/CR/CR-0002-amend-blueprint.md` |
 | 归属 | `eval/cases/**` 归 DS；`eval/harness/**` 代码归 CODEX；`eval/reports/**` 归 DS |
@@ -14,7 +14,7 @@
 
 - 每个用例一个目录：`eval/cases/<NNN>-<topic>-<NN>/`，用例文件固定为 `case.json`。
 - `NNN` 是 3 位数字序号，从 `001` 递增；`NN` 是同一主题内 2 位数字的序号，如 `01`。
-- `topic` 取 `limit`、`derivative`、`integral`、`series`、`correct` 之一，使用小写；正确类目录用 `correct`。
+- `topic` 取 `limit`、`derivative`、`integral`、`series`、`correct`，或变式使用的 `variant-<原主题>`（如 `variant-limit`、`variant-integral`）之一，使用小写；正确类目录用 `correct`。
 - 例：`eval/cases/001-limit-01/case.json`、`eval/cases/016-derivative-03/case.json`。
 - 目录名只用于稳定索引，不包含姓名、学校、设备或任何个人标识。
 - 目录编号变更等同于金标变更，须按本文件的金标规则处理。
@@ -173,8 +173,8 @@
 ## 6. 计划规模
 
 - P1：`001`–`010` 共 10 个夹具，其中正确类为 `009`、`010`；先出基线，不预写质量门槛。
-- P2：补到 `001`–`020` 共 20 个夹具；正确类共 5 个：`009`、`010` 已提前到 P1，P2 补 `013`、`014`、`015`。
-- `011`、`012` 为变式夹具；`016`–`020` 覆盖导数、积分、级数主题（`016`/`019` 为导数，`017`/`020` 为积分，`018` 为级数）。
+- P2：补到 `001`–`020` 共 20 个夹具；正确类共 5 个：`009`、`010` 已提前到 P1，P2 补 `013`、`014`、`015`（P2-A 已落盘 011–015，其中 013–015 为正确类；P2-B 再补 016–020）。
+- `011`、`012` 为 P2-A 变式夹具：`case_type=variant`，`variant_of_case_id` 分别指向 `case_001`、`case_006`，tags 保留原题 tags 并追加 `variant`，`gold.student_steps` 各步 content 与 `reference_steps` 对应步逐字一致、`gold.first_error=null`；两例计入误报率分母。`016`–`020` 覆盖导数、积分、级数主题（`016`/`019` 为导数，`017`/`020` 为积分，`018` 为级数）。
 - 质量门槛在 P1 出基线后再定（CR-0002）；本文件不写死 80%/60%/25% 或其他未经验证的数字。
 - 批量评测由 DS 使用 `eval/harness` 编排，报告写入 `eval/reports/`；harness 代码仍归 CODEX。
 
