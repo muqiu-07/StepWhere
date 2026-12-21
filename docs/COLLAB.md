@@ -1,11 +1,12 @@
 # StepWhere 协作契约（COLLAB）
+v1.0 已冻结（2026-12-21）
 
 | 项目 | 内容 |
 |---|---|
-| 版本 | v0.1 |
-| 状态 | 待冻结 |
+| 版本 | v1.0 |
+| 状态 | 已冻结（2026-12-21） |
 | 写入者 | DS |
-| 会签 | CODEX（待） |
+| 会签 | CODEX（已会签：`docs/reviews/codex/feasibility.md`） |
 | 例外记录 | `docs/CR/CR-0001-ds-bootstrap.md` |
 | 最后更新 | 2026-12-21 |
 
@@ -13,7 +14,8 @@
 
 - 本文件约束 StepWhere 仓库中的**文件写入、交接、冻结与变更**，不规定算法实现。
 - 文件归属或流程发生冲突时，以本文件为准；`docs/BLUEPRINT.md` 不得在未记 CR 的情况下改变本表。
-- 本文件当前为 **v0.1 / 待冻结**。冻结权在负责人；冻结前由 owner 迭代，冻结后只走第 5 节的 CR 流程。
+- 本文件当前为 **v1.0 / 已冻结**（2026-12-21，负责人确认）。冻结权在负责人；冻结前由 owner 迭代，冻结后只走第 5 节的 CR 流程。
+- **冻结范围**：核心规格 4 份 —— `docs/COLLAB.md`、`docs/BLUEPRINT.md`、`docs/contracts/data_model.md`、`eval/cases/README.md`（均为 v1.0 / 已冻结）；`README.md`、`AGENTS.md`、`CODEOWNERS`、`docs/reviews/codex/feasibility.md`、`docs/reviews/ds/blueprint_review.md` 为治理与审查件，标“已冻结（随 v1.0）”。此后任何改动只走第 5 节 CR。
 - 涉及具体数据形状时，以 `docs/contracts/data_model.md` 为准；它仍受本文件的归属与变更规则约束。
 
 ## 2. 四条硬规则
@@ -134,3 +136,4 @@ Git 写操作（初始化、配置、暂存、提交、分支、回滚）长期�
 |---|---|---|---|---|
 | v0 | 2026-12-20 | DS | 待冻结 | 初版；等待 CODEX 会签后由负责人冻结 |
 | v0.1 | 2026-12-21 | DS | 待冻结 | CR-0002 追加 eval/reports/** 归 DS |
+| v1.0 | 2026-12-21 | 负责人 | 已冻结 | 冻结核心规格 4 份（v1.0）与治理审查件（随 v1.0）；此后改动只走 CR |

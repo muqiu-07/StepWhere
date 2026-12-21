@@ -2,11 +2,11 @@
 
 | 项目 | 内容 |
 |---|---|
-| 版本 | v0.1 |
-| 状态 | 待冻结 |
+| 版本 | v1.0 |
+| 状态 | 已冻结（2026-12-21） |
 | 写入者 | DS |
-| 会签 | CODEX（待） |
-| 依赖 | `docs/COLLAB.md` v0.1 |
+| 会签 | CODEX（已会签：`docs/reviews/codex/feasibility.md`） |
+| 依赖 | `docs/COLLAB.md` v1.0 |
 
 ## 1. 约定
 

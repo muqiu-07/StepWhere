@@ -3,9 +3,9 @@
 | 项目 | 内容 |
 |---|---|
 | 版本 | v0 |
-| 状态 | 待冻结 |
+| 状态 | 已冻结（随 v1.0，2026-12-21） |
 | 审查者 | DS |
-| 会签 | CODEX（待） |
+| 会签 | CODEX（未单独会签，随 v1.0 冻结） |
 | 审查日期 | 2026-12-20 |
 | 被审文件 | `docs/COLLAB.md`、`docs/contracts/data_model.md`、`docs/BLUEPRINT.md` |
 | 引导依据 | `docs/CR/CR-0001-ds-bootstrap.md` |

@@ -2,10 +2,10 @@
 
 | 项目 | 内容 |
 |---|---|
-| 版本 | v0.1 |
-| 状态 | 待冻结 |
+| 版本 | v1.0 |
+| 状态 | 已冻结（2026-12-21） |
 | 写入者 | DS |
-| 依赖 | `docs/contracts/data_model.md` v0.1、`docs/CR/CR-0002-amend-blueprint.md` |
+| 依赖 | `docs/contracts/data_model.md` v1.0、`docs/CR/CR-0002-amend-blueprint.md` |
 | 归属 | `eval/cases/**` 归 DS；`eval/harness/**` 代码归 CODEX；`eval/reports/**` 归 DS |
 
 本文件只定义评测数据的目录、包装、金标和判定口径，不含实现代码。当前所有评测指标与运行结果均为**未验证**。

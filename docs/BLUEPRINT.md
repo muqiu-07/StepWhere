@@ -2,11 +2,11 @@
 
 | 项目 | 内容 |
 |---|---|
-| 版本 | v0.1 |
-| 状态 | 待冻结 |
+| 版本 | v1.0 |
+| 状态 | 已冻结（2026-12-21） |
 | 写入者 | DS |
-| 会签 | CODEX（待） |
-| 依赖 | `docs/COLLAB.md` v0.1、`docs/contracts/data_model.md` v0.1 |
+| 会签 | CODEX（已会签：`docs/reviews/codex/feasibility.md`） |
+| 依赖 | `docs/COLLAB.md` v1.0、`docs/contracts/data_model.md` v1.0 |
 | 最后更新 | 2026-12-21 |
 
 > 本文件是计划，不是完成声明。除文件清单标为“本步已创建”的文档外，代码、评测数据、Android 构建、模型接入和指标均**未验证**。文件归属以 `docs/COLLAB.md` 为准；冲突时以 COLLAB 为准并记入 DS 审查。
