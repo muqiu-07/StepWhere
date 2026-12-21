@@ -1,0 +1,36 @@
+# CODEOWNERS
+# 版本：v0 | 状态：待冻结 | 写入者：CODEX | 会签：DS（待）
+# 角色句柄映射：@ds = DS；@codex = CODEX。平台启用前须由协调者映射为可识别的用户或团队句柄；本文件不记录真实姓名或邮箱。
+# 规则由宽到窄排列；更具体的后置规则覆盖宽规则。
+
+# 根目录与仓库治理
+/.gitignore @codex
+/.env.example @codex
+/README.md @codex
+/CODEOWNERS @codex
+/AGENTS.md @codex
+/.git/** @codex
+
+# 实现路径默认归属 CODEX，再由下方 DS 专属路径覆盖
+/app/** @codex
+/server/** @codex
+/eval/harness/** @codex
+/scripts/** @codex
+
+# docs 未单列部分默认归属 DS，再由 CODEX / 单文件规则覆盖
+/docs/** @ds
+
+# 更具体的归属覆盖
+/app/src/fixtures/** @ds
+/server/prompts/** @ds
+/eval/cases/** @ds
+/docs/contracts/** @ds
+/docs/reviews/ds/** @ds
+/docs/reviews/codex/** @codex
+
+# docs/CR/*.md 不是整目录归属：每个 CR 文件必须按提案人单独追加一条规则。
+# 当前文件：
+/docs/CR/CR-0001-ds-bootstrap.md @ds
+# 后续格式（由 CODEX 在对应 CR 创建时追加，二选一）：
+# /docs/CR/CR-NNNN-<slug>.md @ds
+# /docs/CR/CR-NNNN-<slug>.md @codex

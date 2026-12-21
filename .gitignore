@@ -1,7 +1,12 @@
 .env
+# 版本：v0 | 状态：待冻结 | 写入者：CODEX | 会签：DS（待）
 node_modules/
 __pycache__/
 *.pyc
 .venv/
 app/dist/
 app/android/app/build/
+*.db
+*.sqlite3
+*.sqlite3-journal
+server/data/
