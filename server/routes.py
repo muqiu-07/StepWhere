@@ -225,7 +225,7 @@ def retry_attempt(attempt_id: str, payload: StepsRequest) -> dict[str, object]:
         attempt_id=child_id,
         case_id=parent.case_id,
         learner_id=parent.learner_id,
-        attempt_no=parent.attempt_no + 1,
+        attempt_no=storage.next_attempt_no(parent.learner_id, parent.case_id),
         parent_attempt_id=parent.attempt_id,
         status="verified",
         step_ids=[step.step_id for step in child_steps],
