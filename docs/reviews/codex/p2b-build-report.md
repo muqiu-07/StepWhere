@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 |---|---|
 | 版本 | v0（含 §11 R7 补记） |
-| 状态 | 已执行；v1.0.6 核心修复已真机验证（5 tab 可切），v1.0.7 debug APK 已构建（§12 真机 UI 两处小修），待真机复测 |
+| 状态 | 已执行；v1.0.6 核心修复已真机验证（5 tab 可切），v1.0.7 真机复测通过（横幅不遮顶、重试按钮可读、5 tab 可切）；手机在线模式未测 |
 | 写入者 | CODEX（§11.5/§11.8 及文首收尾由 WorkBuddy 代记） |
 | 会签 | DS 有条件通过（2026-12-22，`docs/reviews/ds/p2b-countersign.md`） |
 | 基线 | `main` / `73c3dfc` / 2026-12-22 |
@@ -528,4 +528,5 @@ k 命中率：8/13 = 61.54%
 - `gradle.bat assembleDebug --no-daemon --console=plain`：BUILD SUCCESSFUL in 18s（30 executed, 55 up-to-date）。
 - APK：`app/android/app/build/outputs/apk/debug/app-debug.apk`，4,236,424 字节，sha256 `78ca26cd03aa29e155b76b7fe86a5531b8fa14247d16ef16025424c873705494`；aapt2 `versionCode='7' versionName='1.0.7'`；APK 内 `index-DxfproIM.css` 含 `position:sticky` 与 `.demo-banner button:hover:not(:disabled)`/`:disabled` 规则；资源 `index-B-L2xHzj.js`、`index-legacy-bmPxjGqh.js`。
 - 已复制到 `D:\WorkBuddy\2026-12-20-17-22-35\StepWhere-debug.apk`（4,236,424 字节，sha256 78ca26cd…5494）。
-- 未真机复测（待用户安装 v1.0.7 后反馈）；harness 不涉及（仅 CSS/版本号改动）。
+- **v1.0.7 真机复测（用户截图，2026-12-22 13:27，OPPO R11 / MIUI 12.5.1 / Android 10 / Android System WebView）**：横幅在顶部且「可追溯的学习诊断」完整露出（不再被遮）；「重试连接」按钮浅底深字可读；五个 tab 均可切（用户确认「5个tab都可切」）；采集页只读示例与步骤链正常。→ v1.0.7 两处 UI 修正与 v1.0.6 演示模式可切 tab 均在真机生效；真机在线模式仍未测。
+- harness 不涉及（仅 CSS/版本号改动）。
