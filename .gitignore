@@ -10,3 +10,8 @@ app/android/app/build/
 *.sqlite3
 *.sqlite3-journal
 server/data/
+keystore.properties
+*.jks
+*.keystore
+signing/
+app/android/app/release/
