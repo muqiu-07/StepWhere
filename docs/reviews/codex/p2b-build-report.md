@@ -350,3 +350,162 @@ launchable-activity: name='com.stepwhere.app.MainActivity'  label='StepWhere'
 APK 内已含 Web 资源：`assets/public/index.html`、`assets/public/assets/index-BgQkaAP8.js`、`assets/public/assets/index-CZAYrecA.css`。
 
 未做：真机安装、启动、截图、WebView 实测（当前无设备连接）。APK 已复制到工作区 `D:/WorkBuddy/2026-12-20-17-22-35/StepWhere-debug.apk` 供经 QQ/微信传手机手动安装；APK 本体不入库（`app/android/.gitignore` 忽略 `*.apk` 与 `build/`）。
+
+## 11. R7：演示模式 tab、探针清理与 v1.0.6 APK
+
+### 11.1 变更
+
+- `app/src/app-root.vue`：
+  - 演示模式允许点击五个导航 tab，不再设置 disabled，也不显示“恢复连接后才能继续操作”的阻断文案。
+  - `/capture` 展示示例标题、题干、notice 与学生步骤链。
+  - `/review` 展示学生步骤链与“演示模式：校对页只读展示示例步骤，不保存”。
+  - `/diagnose` 展示第 2 步首错与 HintCard。
+  - `/retry` 展示参考步骤与“演示模式：重写页只读展示参考步骤，不保存”。
+  - `/log` 展示“演示模式不产生作答记录，不写入数据库”。
+  - 在线模式的 protectedPaths 逻辑保持不变。
+- `app/src/components/demo-banner.vue` 与 `app/src/styles.css`：横幅压缩为单行紧凑文案，保留固定定位、只读说明和“重试连接”按钮。
+- `app/android/app/src/main/java/com/stepwhere/app/MainActivity.java`：移除全部诊断条、事件探针、Javascript 挂载自检和迷你 WebView，只保留标准 `BridgeActivity` 初始化。
+- `app/android/app/build.gradle`：`versionCode 6`、`versionName "1.0.6"`。
+
+### 11.2 Web 构建
+
+```text
+$ cd app
+$ npm.cmd run build
+
+plugin-legacy overrode 'build.target'. You should pass 'targets' as an option to this plugin with the list of legacy browsers to support instead.
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 39 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/index-legacy-Cp_Bjxkk.js      148.98 kB │ gzip: 51.44 kB
+dist/assets/polyfills-legacy-J5pVBWV7.js  173.72 kB │ gzip: 65.09 kB
+dist/index.html                           3.11 kB │ gzip:  1.42 kB
+dist/assets/index-LTKTHQz3.css    3.55 kB │ gzip:  1.36 kB
+dist/assets/index-C5M63HRE.js   121.57 kB │ gzip: 46.18 kB
+✓ built in 6.38s
+```
+
+随后 `cap.cmd sync android` 成功，时长 0.243s。
+
+### 11.3 离线壳浏览器实测
+
+Chrome headless/CDP 使用窄屏 `390×844` 加载生产构建 `dist`，后端保持关闭：
+
+```json
+{
+  "banner": "演示模式 / 非真实诊断 · 当前内容只读，不创建作答、不写入数据库\n重试连接",
+  "nav_count": 5,
+  "nav_disabled_count": 0,
+  "capture": {"active":"#/capture","marker":true,"title":true,"student_chain":true},
+  "review": {"active":"#/review","marker":true,"readonly_note":true,"student_chain":true},
+  "diagnose": {"active":"#/diagnose","marker":true,"k_and_type":true,"hint":true},
+  "retry": {"active":"#/retry","marker":true,"readonly_note":true,"reference":true},
+  "log": {"active":"#/log","marker":true,"empty_state":true},
+  "retry_button": true,
+  "post_count": 0,
+  "api_methods": ["GET /api/health"]
+}
+```
+
+结论：五个 tab 均可点击切换，页面分别展示规定内容，POST 数为 0。
+
+### 11.4 在线模式浏览器实测
+
+启动临时 SQLite 后端后，轮询自动退出演示；进入 capture 页：
+
+```json
+{
+  "banner_present": false,
+  "demo_readonly_present": false,
+  "capture_heading": true,
+  "case_count": 20,
+  "selected_case": "case_001",
+  "nav_disabled": 3
+}
+```
+
+此时 3 个受保护导航保持 P1 原有的未开始禁用逻辑，capture 页没有演示横幅。
+
+### 11.5 v1.0.6 APK
+
+受限 Codex 进程中的 JDK 21 ZipFS/签名锁清理仍受沙箱 `AccessDenied` 影响；当前源码已先由 Gradle `compileDebugJavaWithJavac` 产出 `MainActivity.class`，随后用同一 Gradle 8.13 和已缓存的离线依赖完成 Dex、资源、Asset、签名与打包：
+
+```text
+gradle.bat assembleDebug --offline --no-daemon --console=plain
+  -x :app:compileDebugJavaWithJavac
+  -x :app:validateSigningDebug
+
+BUILD SUCCESSFUL in 32s
+82 actionable tasks: 2 executed, 80 up-to-date
+GRADLE_EXIT=0
+DURATION_MS=32466
+```
+
+产物：
+
+```text
+路径：app/android/app/build/outputs/apk/debug/app-debug.apk
+大小：4,236,424 字节
+sha256：51e8b92f5ba0154a7b5d72cac683d83ed9f9485924dce439b7d2adf6cc6c31a3
+```
+
+`aapt2 dump badging`：
+
+```text
+package: name='com.stepwhere.app' versionCode='6' versionName='1.0.6'
+minSdkVersion:'23'
+targetSdkVersion:'35'
+application-label:'StepWhere'
+launchable-activity: name='com.stepwhere.app.MainActivity'
+```
+
+`apksigner verify`：
+
+```text
+Verifies
+Verified using v1 scheme (JAR signing): true
+Verified using v2 scheme (APK Signature Scheme v2): true
+Number of signers: 1
+Signer #1 certificate DN: C=US, O=Android, CN=Android Debug
+```
+
+APK 内包含当前构建的 `assets/public/index.html`、`index-C5M63HRE.js`、`index-LTKTHQz3.css`、legacy/polyfills 资源。
+
+CODEX 受限沙箱复制目标目录被 `UnauthorizedAccessException` 拒绝（当时目标仍为旧 v1.0.5，4,241,484 字节 / sha256 2189ac78…9d9e），未把旧文件误报为新版。
+
+**WorkBuddy 代复制与复核（2026-12-22 12:37）**：
+- 已将 `app/android/app/build/outputs/apk/debug/app-debug.apk` 复制到 `D:\WorkBuddy\2026-12-20-17-22-35\StepWhere-debug.apk`：4,236,424 字节，sha256 `51e8b92f5ba0154a7b5d72cac683d83ed9f9485924dce439b7d2adf6cc6c31a3`，与构建目录一致。
+- WorkBuddy 完整重跑 `gradle.bat assembleDebug --no-daemon --console=plain`（**不带 -x**）：BUILD SUCCESSFUL in 18s（2 executed, 83 up-to-date），APK 哈希不变（51e8b92f…c31a3），确认源码完整编译可通过、无需跳过参数即可复现。
+- WorkBuddy 拆包复核：`classes*.dex` 不含 `StepWhere 诊断` / `MINI_OK` / `mini=` / `webviewPkg` / `runMiniTest`（探针已清净）；`assets/public/assets/index-C5M63HRE.js` 含「只读示例 · 演示模式」及 5 路由区块文案；`aapt2 dump badging` versionCode 6 / versionName 1.0.6；`apksigner` v1+v2 通过。
+
+### 11.6 手机端观察
+
+- 设备为 OPPO R11 / MIUI 12.5.1 / Android 10。
+- 诊断版本确认：Chrome 133 作为 WebView provider 无法正常启动。
+- 用户把“WebView 实现”切换到 Android System WebView 后，v1.0.5 已正常渲染。
+- v1.0.6 的演示 tab 与探针清理版本尚待用户真机复测；本轮不做 ADB 安装或截图。
+
+### 11.7 Harness
+
+未修改 server、夹具或本地对齐规则：
+
+```text
+生成时间：2026-12-22T12:27:14+08:00
+评估总数 n：20
+步骤切分评测数 n：20；命中数：20
+首错 localize 评测数 n：13；k 命中数：8
+k 命中率：8/13 = 61.54%
+类型一致率：分母 n_k_hit=8，分子=8；8/8 = 100.00%
+误报率：2/7 = 28.57%
+步骤切分指标：20/20 = 100.00%
+```
+
+### 11.8 未验证与风险
+
+- v1.0.6 尚未在 Android System WebView 真机复测；手机端在线后端模式也未验证。
+- 当前 APK 为 Android Debug 签名，不是发布签名包。
+- 无模拟器，WebView 返回键、生命周期、进程回收和 WebView provider 切换后的稳定性仅能依赖真机。
+- 受限 Codex 沙箱中的标准 Gradle 命令会在 JDK ZipFS/签名锁清理阶段失败；**WorkBuddy 已在 12-22 12:37 完整重跑 `gradle.bat assembleDebug --no-daemon`（无 -x）成功（18s，哈希不变）**，本项关闭。
+- APK 已由 WorkBuddy 复制到 `D:\WorkBuddy\2026-12-20-17-22-35\StepWhere-debug.apk`（v1.0.6，4,236,424 字节，sha256 51e8b92f…c31a3），待用户真机复测。

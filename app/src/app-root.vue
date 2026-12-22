@@ -44,11 +44,11 @@ function handleStorage(event) {
 
 function navigate(path, event) {
   event.preventDefault()
-  if (demoState.demoMode) {
-    notice.value = '演示模式只读，恢复连接后才能继续操作。'
-    return
-  }
-  if (protectedPaths.has(path) && !hasAttempt.value) {
+  if (
+    !demoState.demoMode &&
+    protectedPaths.has(path) &&
+    !hasAttempt.value
+  ) {
     notice.value = '请先完成采集并切分，再进入后续步骤。'
     return
   }
@@ -58,7 +58,7 @@ function navigate(path, event) {
 
 const activePath = computed(() => route.path)
 const isDisabled = (path) =>
-  demoState.demoMode || (protectedPaths.has(path) && !hasAttempt.value)
+  !demoState.demoMode && protectedPaths.has(path) && !hasAttempt.value
 
 onMounted(() => {
   syncAttempt()
@@ -106,33 +106,60 @@ onBeforeUnmount(() => {
       </div>
 
       <section v-else-if="demoState.demoMode" class="demo-readonly">
-        <div class="card">
-          <p class="eyebrow">只读示例</p>
-          <h2>{{ demoCase.case.title }}</h2>
-          <p>{{ demoCase.case.stem }}</p>
-          <p v-if="demoCase.notice && demoCase.notice !== demoState.notice" class="muted">
-            {{ demoCase.notice }}
-          </p>
-        </div>
+        <template v-if="activePath === '/' || activePath === '/capture'">
+          <div class="card">
+            <p class="eyebrow">只读示例 · 演示模式</p>
+            <h2>{{ demoCase.case.title }}</h2>
+            <p>{{ demoCase.case.stem }}</p>
+            <p v-if="demoCase.notice && demoCase.notice !== demoState.notice" class="muted">
+              {{ demoCase.notice }}
+            </p>
+          </div>
+          <div class="card">
+            <p class="eyebrow">只读示例 · 演示模式</p>
+            <h3>学生步骤链</h3>
+            <StepChain :steps="demoCase.student_steps" />
+          </div>
+        </template>
 
-        <div class="card">
-          <h3>学生步骤链</h3>
+        <div v-else-if="activePath === '/review'" class="card">
+          <p class="eyebrow">只读示例 · 演示模式</p>
+          <h2>学生步骤链</h2>
+          <p class="notice">演示模式：校对页只读展示示例步骤，不保存</p>
           <StepChain :steps="demoCase.student_steps" />
         </div>
 
-        <div v-if="demoCase.first_error" class="card">
-          <p class="eyebrow">首错示例</p>
-          <h3>从第 {{ demoCase.first_error.k }} 步开始错</h3>
-          <p><strong>错误类型：</strong>{{ demoCase.first_error.error_type }}</p>
-          <p><strong>证据：</strong>{{ demoCase.first_error.evidence }}</p>
+        <template v-else-if="activePath === '/diagnose'">
+          <div class="card">
+            <p class="eyebrow">只读示例 · 演示模式</p>
+            <h2>首错示例</h2>
+            <template v-if="demoCase.first_error">
+              <h3>从第 {{ demoCase.first_error.k }} 步开始错</h3>
+              <p><strong>错误类型：</strong>{{ demoCase.first_error.error_type }}</p>
+              <p><strong>证据：</strong>{{ demoCase.first_error.evidence }}</p>
+            </template>
+            <p v-else class="muted">演示模式：本示例没有首错。</p>
+          </div>
+          <div v-if="demoCase.hint" class="demo-hint">
+            <p class="eyebrow">只读示例 · 演示模式</p>
+            <HintCard :hint="demoCase.hint" />
+          </div>
+        </template>
+
+        <template v-else-if="activePath === '/retry'">
+          <div class="card">
+            <p class="eyebrow">只读示例 · 演示模式</p>
+            <h2>参考步骤</h2>
+            <p class="notice">演示模式：重写页只读展示参考步骤，不保存</p>
+            <StepChain :steps="demoCase.reference_steps" />
+          </div>
+        </template>
+
+        <div v-else-if="activePath === '/log'" class="card">
+          <p class="eyebrow">只读示例 · 演示模式</p>
+          <h2>日志</h2>
+          <p class="muted">演示模式不产生作答记录，不写入数据库</p>
         </div>
-
-        <HintCard v-if="demoCase.hint" :hint="demoCase.hint" />
-
-        <details class="card">
-          <summary>参考步骤（只读）</summary>
-          <StepChain :steps="demoCase.reference_steps" />
-        </details>
       </section>
 
       <router-view v-else />
