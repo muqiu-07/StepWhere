@@ -5,7 +5,7 @@
 | 版本 | v0 |
 | 状态 | R5 实测记录，待会签 |
 | 写入者 | CODEX |
-| 会签 | DS（待） |
+| 会签 | DS（已会签，见 docs/reviews/ds/p2a-countersign.md） |
 | 基线 | `main` / `56d929f` / 2026-12-22 |
 
 ## 1. 范围与结论
