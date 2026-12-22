@@ -2,11 +2,11 @@
 
 | 项目 | 内容 |
 |---|---|
-| 版本 | v0 |
-| 状态 | 构建、签名、跨源模拟与 headless 验证完成；真机待测 |
-| 写入者 | CODEX |
-| 会签 | DS（待） |
-| 基线 | `main` / `15a16b9` / 2026-12-22 |
+| 版本 | v0（含 WorkBuddy 记录的真机复测 §10） |
+| 状态 | 构建、签名、跨源模拟与 headless 验证完成；**v1.0.10 release 包真机局域网在线复测通过（2026-12-22）** |
+| 写入者 | CODEX / WorkBuddy（§10） |
+| 会签 | DS（待 R12 正式会签） |
+| 基线 | `main` / `6b4ab15` / 2026-12-22 |
 
 ## 1. 改动文件与行号
 
@@ -321,3 +321,17 @@ $env:STEPWHERE_CORS_ORIGINS='*'
 7. 可再点“恢复默认”检查同源不可用时返回演示模式。
 
 本轮未做真机局域网安装/连接实测，未验证手机系统 WebView 对明文跨源和混合内容的实际策略；如果被拦截，优先检查网络、防火墙、IPv4、CORS 与 WebView 版本。
+
+## 10. 真机复测（v1.0.10 release，2026-12-22 20:55–20:59，用户执行，WorkBuddy 记录）
+
+- **安装包**：`D://WorkBuddy//2026-12-20-17-22-35//StepWhere-release.apk`（versionCode 10 / 1.0.10，3,336,944 字节，sha256 `26d8d761…c19d`，签名者 `CN=StepWhere`）；因签名从 debug 换为 release，用户先卸载旧 v1.0.9 再安装。用户确认“装的是工作区的 release.apk”。
+- **网络**：电脑（WLAN `192.168.10.226`）后台运行 `STEPWHERE_CORS_ORIGINS=* uvicorn server.main:app --host 0.0.0.0 --port 8000`（**未设置 `DEEPSEEK_API_KEY`，走本地规则路径**）；手机与电脑同一 Wi-Fi（手机来源 IP `192.168.10.227`）。
+- **操作**：在 App 演示横幅展开「服务器地址」，填 `http://192.168.10.226:8000` →「保存并重试」→ 演示横幅消失，加载 20 例。
+- **后端日志（来源 192.168.10.227）**：`GET /api/health`、`GET /api/cases`、`OPTIONS+POST /api/attempts`、`PUT /api/attempts/{id}/steps`、`POST /api/attempts/{id}/diagnose`、`POST /api/attempts/{id}/retry`、`POST /api/attempts/{id}/variant`、`GET /api/learners/anon_d1ff7ec62b/mistakes` 均返回 200；CORS 预检 OPTIONS 均 200。期间旧 attempt 的若干 `PUT /steps` 返回 409 Conflict，属已诊断 attempt 不可改步骤的既有状态约束，不影响链路。
+- **截图/用户确认**：
+  1. 重写页显示「重写验证通过 / 已修正」，点「分配变式」成功分配 `case_011`（极限题：正切与多项式之差的极限）；
+  2. 日志页显示匿名学习者 `anon_d1ff7ec62b` 失误统计（概念 1、计算 4、审题 0、方法 0），模式卡「计算 · limit 出现 4 次，关联 case_001，变式 case_011，变式进行中」「概念 · limit 出现 1 次，未分配变式」；
+  3. 点「恢复默认」后回到只读演示模式，演示横幅重新出现，无白屏（用户确认“已恢复默认”）。
+- **结论**：v1.0.10 手机端（release 签名包）局域网在线链路「采集 → 校对/切分 → 定位 → 重写验证 → 变式 → 日志」在真机跑通；「恢复默认」可回退演示模式。
+- **本轮发现的问题（待 R12 修复，v1.0.11）**：窄屏（约 360px CSS 宽）下在演示横幅展开「服务器地址」面板时，面板左侧被视口裁切（当前地址、输入框、按钮左半、帮助文案左侧不可见）。根因：`.server-settings.compact[open] .server-settings-panel` 以摘要元素（`position: relative`）为锚点 `right: 0`，面板宽度 `min(420px, 100vw - 2rem)` 向左延伸超出屏幕；需改为以横幅/视口为锚点并限制在视口内。
+- **仍未验证**：手机在线走真实模型密钥路径（本轮后端未设 key）；手机在线采集页拍照/相册入口的选图→提交链路（本轮采集为文本录入，未点图片入口）；其他机型与 Android 版本；长时间连续使用稳定性；HTTPS 生产部署（当前明文仅演示）。
