@@ -68,6 +68,8 @@ StepWhere 要让学习者完成一条可追溯的学习闭环：
 
 `server/routes.py` 做用例编排与降级，`server/storage.py` 管理 SQLite（运行时库不提交），`server/schemas.py` 对齐数据契约，`server/gateway.py` 封装模型/OCR。二维码、账号、登录、同步不在本阶段。
 
+**R11 网络与签名支撑（状态：v1.0.10 已构建并验收，`7c8cdd7`，tag `r11`；真机局域网复测待用户执行）**：后端地址可配置（设置面板存 localStorage，留空=同源）；服务端 CORS 由 `STEPWHERE_CORS_ORIGINS` 控制（`*` 时放开）；Android 明文 HTTP 与混合内容仅局域网演示用途（`server.cleartext`/`android.allowMixedContent`、`network_security_config`），不作生产或公网方案。release 签名读取 `keystore.properties`（缺失则回退 debug 签名），签名证书 `CN=StepWhere`（SHA-256 `9c5eb8df…5791`），密钥材料不提交。headless 模拟跨源已通过；真机在线与 release 包真机安装未验证。
+
 ## 3. 七步链路
 
 | 步骤 | 所属模块 | 输入 | 输出 | 失败降级 |
