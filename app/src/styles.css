@@ -125,6 +125,8 @@ button.danger {
   top: calc(100% + 0.4rem);
   right: 0;
   width: min(420px, calc(100vw - 2rem));
+  max-height: 70vh;
+  overflow: auto;
   color: #1b2430;
   box-shadow: 0 10px 30px rgb(28 40 34 / 20%);
 }
