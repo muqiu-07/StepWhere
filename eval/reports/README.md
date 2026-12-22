@@ -20,6 +20,8 @@
 
 `p0-model-protocol.md` 为 P0 模型路径预注册协议；`p0-model-local.md` 为按该协议执行的 WorkBuddy 单次真实模型结果（deepseek-chat，n=20，单次工程集，不代表普遍能力）。
 
+`p0-user-trial-protocol.md` 为 P0 第 3 项（4.4 定性小验证）操作手册，不含结果；执行回填后另写 `p0-user-trial-results.md`。
+
 ## 生成与复现
 
 DS 从仓库根目录运行 harness，把实际输出整段保留在报告开头：

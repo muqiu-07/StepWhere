@@ -37,7 +37,7 @@ StepWhere 要让学习者完成一条可追溯的学习闭环：
 
 | 模块 | 负责 | 明确不负责 |
 |---|---|---|
-| `app/capture` | 选题、相机/相册/手动粘贴入口、创建 `Attempt`、上传 `image_ref`、发起切分；在服务不可用时进入演示模式 | 不做 OCR、不做步骤切分、不猜 `k`、不生成提示 |
+| `app/capture` | 选题、手动输入、拍照/相册选图仅本机预览（不上传、不识别、不持久化、不参与诊断）、创建 `Attempt`（仅 `case_id`/`learner_id`/`raw_input`）、发起切分；在服务不可用时进入演示模式 | 不做 OCR/VLM、不把图片写入 `Attempt`/数据库、不做步骤切分、不猜 `k`、不生成提示 |
 | `app/review` | 展示并校对 `Step` 链：改文、增删、合并、拆步、排序；保存后进入对齐 | 不改参考解、不定位首错、不生成提示、不验证重写 |
 | `app/diagnose` | 展示 `FirstError` 的 `k`、`error_type`、`evidence`、`confidence`；展示只针对 `k` 的 `Hint`；置信度低时提供用户选步 | 不自行推断 `k`、不改 `Hint` 文本、不给完整解答 |
 | `app/retry` | 展示提示、只读 `k` 之前步骤、允许重写 `k` 及之后步骤、提交子 `Attempt`、触发验证、展示变式入口 | 不让改 `k` 之前步骤、不判对错、不自行生成 `FirstError` |
@@ -72,7 +72,7 @@ StepWhere 要让学习者完成一条可追溯的学习闭环：
 
 | 步骤 | 所属模块 | 输入 | 输出 | 失败降级 |
 |---|---|---|---|---|
-| 1. 采集 | `app/capture`、`server/routes` | `Case.case_id`、一组图片或手动文本、匿名 `learner_id` | `Attempt`（`status=submitted`）、`image_ref` 或 `raw_input` | 相机/相册不可用或失败→手动输入；后端不可用→演示模式（只读） |
+| 1. 采集 | `app/capture`、`server/routes` | `Case.case_id`、手动文本或本地对照图片（仅前端预览，不进入接口）、匿名 `learner_id` | `Attempt`（`status=submitted`）、`raw_input`；`image_ref` 本轮未使用 | 相机/相册不可用或失败→手动输入；后端不可用→演示模式（只读） |
 | 2. 切分 | `server/engine/split` | `Attempt.raw_input` 或 `Attempt.image_ref`、`Case.case_id` | 有序学生 `Step`、`Attempt.step_ids` | 手写不稳、OCR 置信度低、切分失败→转手动输入/手动补步骤，不自动进入对齐 |
 | 3. 校对 | `app/review` | `Step` 链、题干与学生步骤 | 用户确认的 `Step` 链（`status=reviewed`）、更新后的 `Attempt.step_ids` | 链为空→允许手动增步；低置信度步骤高亮并等待确认；拒绝确认则回到采集 |
 | 4. 对齐 | `server/engine/align` | 已校对的 `Attempt.step_ids`、`Case.reference_step_ids` | `Align`（`mappings` 与两侧未匹配项） | 对齐失败或整体置信度低→用户选步/手动确认映射（`manual_review` 或 `ask_user_select_step`），不盲测；后端不可用→演示模式 |
@@ -95,7 +95,7 @@ StepWhere 要让学习者完成一条可追溯的学习闭环：
 
 - **手写不稳 / OCR 或切分置信度低**：回退到手动输入或手动补步骤，保留 `ocr_confidence`，不把低质量切分直接送入对齐。
 - **对齐或定位置信度低**：用户选步；`FirstError.source=user_selected` 时仍需展示证据，不能把用户选择伪装成模型自动判断。
-- **后端不可用**：进入只读演示模式，使用 DS 提供的 `app/src/fixtures/demo-case.json`，页面显著标注“演示模式 / 非真实诊断”；演示模式可切 tab 只读展示 demoCase 各区块（采集、校对、定位、重写、日志），不写 SQLite、不记入指标、不产生新 `Attempt`、不发 POST；恢复连接后可退出演示。
+- **后端不可用**：进入只读演示模式，使用 DS 提供的 `app/src/fixtures/demo-case.json`，页面显著标注“演示模式 / 非真实诊断”；演示模式可切 tab 只读展示 demoCase 各区块（采集、校对、定位、重写、日志），不写 SQLite、不记入指标、不产生新 `Attempt`、不发 POST；恢复连接后可退出演示。演示模式 `/capture` 也提供拍照/相册本机图片预览入口（v1.0.9，仅本机预览，不上传、不写入数据库、不参与诊断、不发 POST）；真机 file chooser 待复测。
 - **模型超时或输出越界**：提示可退化为模板；其他环节返回可重试错误，不输出虚假的 `FirstError`/`Hint`。
 - **无法完成**：保留 `pending` 或 `abandoned` 状态，并写明原因码；不伪造 `correct`。
 
