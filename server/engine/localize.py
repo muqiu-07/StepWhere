@@ -200,10 +200,13 @@ def localize_steps(
     case_id: str,
     *,
     force_local: bool = False,
+    trace: dict[str, str] | None = None,
 ) -> tuple[str, FirstError | None]:
     """Locate the first partial mapping, falling back to local rules on failure."""
 
     if align.status == "failed":
+        if trace is not None:
+            trace["localize"] = "skipped_align_failed"
         return "manual_review", None
     if not force_local and gateway.model_enabled():
         student_payload = [
@@ -221,5 +224,11 @@ def localize_steps(
             case_id,
         )
         if model_result is not None:
+            if trace is not None:
+                trace["localize"] = "model"
             return model_result
+        if trace is not None:
+            trace["localize"] = "fallback_local"
+    elif trace is not None:
+        trace["localize"] = "local"
     return _localize_local(align, student_steps, reference_steps, case_id)

@@ -3,14 +3,19 @@
 The gateway is disabled unless ``DEEPSEEK_API_KEY`` is non-empty.  It sends
 one system message (the full DS-owned prompt file) and one JSON user message,
 uses a 20 second timeout, retries a failed request once, and returns ``None``
-on every failure so callers can fall back locally.  Keys, authorization
-headers, and raw provider responses are never logged or returned.
+on every terminal failure so callers can fall back locally.  Keys,
+authorization headers, raw provider responses, and exception bodies are never
+logged or returned.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import re
+import socket
+import threading
+import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -20,6 +25,14 @@ DEFAULT_BASE_URL = "https://api.deepseek.com"
 DEFAULT_MODEL = "deepseek-chat"
 TIMEOUT_SECONDS = 20
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
+PROMPT_NAMES = ("align", "localize", "hint", "verify")
+_FENCE_PATTERN = re.compile(
+    r"^```(?:json(?=\s|[{[]))?\s*(.*?)\s*```$",
+    re.IGNORECASE | re.DOTALL,
+)
+
+_STATS_LOCK = threading.Lock()
+_STATS: dict[str, dict[str, Any]] = {}
 
 
 def model_enabled() -> bool:
@@ -30,20 +43,96 @@ def default_model() -> str:
     return DEFAULT_MODEL
 
 
-def _extract_content(response_payload: Any) -> str | None:
+def _new_prompt_stats() -> dict[str, Any]:
+    return {"calls": 0, "ok": 0, "failures": {}}
+
+
+def reset_stats() -> None:
+    """Reset in-memory observability counters without exposing any request data."""
+
+    with _STATS_LOCK:
+        _STATS.clear()
+        for prompt_name in PROMPT_NAMES:
+            _STATS[prompt_name] = _new_prompt_stats()
+
+
+def stats_snapshot() -> dict[str, dict[str, Any]]:
+    """Return a detached, JSON-safe snapshot of sanitized gateway counters."""
+
+    with _STATS_LOCK:
+        snapshot: dict[str, dict[str, Any]] = {}
+        for prompt_name, values in _STATS.items():
+            snapshot[prompt_name] = {
+                "calls": values["calls"],
+                "ok": values["ok"],
+                "failures": dict(sorted(values["failures"].items())),
+            }
+        return snapshot
+
+
+def _record_call(prompt_name: str) -> None:
+    with _STATS_LOCK:
+        entry = _STATS.setdefault(prompt_name, _new_prompt_stats())
+        entry["calls"] += 1
+
+
+def _record_ok(prompt_name: str) -> None:
+    with _STATS_LOCK:
+        entry = _STATS.setdefault(prompt_name, _new_prompt_stats())
+        entry["ok"] += 1
+
+
+def _record_failure(prompt_name: str, category: str) -> None:
+    with _STATS_LOCK:
+        entry = _STATS.setdefault(prompt_name, _new_prompt_stats())
+        failures = entry["failures"]
+        failures[category] = failures.get(category, 0) + 1
+
+
+reset_stats()
+
+
+def _http_failure_category(status_code: int) -> str:
+    if 400 <= status_code < 500:
+        return f"http_4xx_{status_code}"
+    if 500 <= status_code < 600:
+        return "http_5xx"
+    return f"http_{status_code}"
+
+
+def _extract_content(response_payload: Any) -> tuple[str | None, str | None]:
     if not isinstance(response_payload, dict):
-        return None
+        return None, "bad_response_shape"
     choices = response_payload.get("choices")
     if not isinstance(choices, list) or not choices:
-        return None
+        return None, "bad_response_shape"
     first = choices[0]
     if not isinstance(first, dict):
-        return None
+        return None, "bad_response_shape"
     message = first.get("message")
     if not isinstance(message, dict):
-        return None
+        return None, "bad_response_shape"
     content = message.get("content")
-    return content if isinstance(content, str) else None
+    if not isinstance(content, str):
+        return None, "bad_response_shape"
+    return content, None
+
+
+def _strip_json_fence(content: str) -> str:
+    stripped = content.strip()
+    match = _FENCE_PATTERN.fullmatch(stripped)
+    return match.group(1).strip() if match else stripped
+
+
+def _parse_model_content(content: str) -> tuple[dict[str, Any] | None, str | None]:
+    candidate = _strip_json_fence(content)
+    try:
+        decoded = json.loads(candidate)
+    except json.JSONDecodeError:
+        return None, "non_json_content"
+    if not isinstance(decoded, dict):
+        return None, "not_dict"
+    return decoded, None
 
 
 def _complete(prompt_name: str, user_payload: dict[str, Any]) -> dict[str, Any] | None:
@@ -51,14 +140,18 @@ def _complete(prompt_name: str, user_payload: dict[str, Any]) -> dict[str, Any] 
     if not key:
         return None
 
+    _record_call(prompt_name)
     prompt_path = PROMPTS_DIR / f"{prompt_name}.md"
     if not prompt_path.is_file():
+        _record_failure(prompt_name, "prompt_missing")
         return None
     try:
         system_prompt = prompt_path.read_text(encoding="utf-8")
     except OSError:
+        _record_failure(prompt_name, "prompt_unreadable")
         return None
     if not system_prompt:
+        _record_failure(prompt_name, "prompt_empty")
         return None
 
     base_url = os.environ.get("DEEPSEEK_BASE_URL", "").strip() or DEFAULT_BASE_URL
@@ -79,6 +172,7 @@ def _complete(prompt_name: str, user_payload: dict[str, Any]) -> dict[str, Any] 
         ensure_ascii=False,
     ).encode("utf-8")
 
+    last_failure = "unknown_error"
     for _attempt in range(2):
         request = urllib.request.Request(
             endpoint,
@@ -91,15 +185,41 @@ def _complete(prompt_name: str, user_payload: dict[str, Any]) -> dict[str, Any] 
         )
         try:
             with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
-                response_payload = json.loads(response.read().decode("utf-8"))
-            content = _extract_content(response_payload)
-            if content is None:
-                continue
-            decoded = json.loads(content.strip())
-            if isinstance(decoded, dict):
-                return decoded
-        except Exception:
+                raw_body = response.read().decode("utf-8")
+        except urllib.error.HTTPError as exc:
+            last_failure = _http_failure_category(exc.code)
             continue
+        except (TimeoutError, socket.timeout, urllib.error.URLError):
+            last_failure = "timeout_or_network"
+            continue
+        except UnicodeDecodeError:
+            last_failure = "bad_response_shape"
+            continue
+        except Exception:
+            last_failure = "unexpected_error"
+            continue
+
+        try:
+            response_payload = json.loads(raw_body)
+        except json.JSONDecodeError:
+            last_failure = "bad_response_shape"
+            continue
+
+        content, extraction_failure = _extract_content(response_payload)
+        if extraction_failure is not None:
+            last_failure = extraction_failure
+            continue
+        decoded, parse_failure = _parse_model_content(content or "")
+        if parse_failure is not None:
+            last_failure = parse_failure
+            continue
+        if decoded is None:
+            last_failure = "bad_response_shape"
+            continue
+        _record_ok(prompt_name)
+        return decoded
+
+    _record_failure(prompt_name, last_failure)
     return None
 
 

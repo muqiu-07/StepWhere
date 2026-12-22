@@ -222,6 +222,7 @@ def align_steps(
     case_id: str,
     *,
     force_local: bool = False,
+    trace: dict[str, str] | None = None,
 ) -> Align:
     """Align one student chain, falling back deterministically on model failure."""
 
@@ -242,5 +243,11 @@ def align_steps(
             case_id,
         )
         if model_result is not None:
+            if trace is not None:
+                trace["align"] = "model"
             return model_result
+        if trace is not None:
+            trace["align"] = "fallback_local"
+    elif trace is not None:
+        trace["align"] = "local"
     return _align_local(student_steps, reference_steps, attempt_id, case_id)

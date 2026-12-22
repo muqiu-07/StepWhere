@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
-"""Offline local-only evaluator for StepWhere P1.
+"""Offline evaluator for StepWhere local and model prediction paths.
 
 Prediction reads only ``case``, ``reference_steps``, and
 ``student_raw_input``.  Gold is opened only after all predictions finish.
-The harness never uses HTTP, never imports FastAPI, never writes files, and
-forces local split/align/localize rules regardless of API-key environment
-variables.
+The default ``local`` mode never uses HTTP and forces local
+split/align/localize rules regardless of API-key environment variables.
+``model`` mode calls the production gateway once per fixture and reports
+sanitized gateway statistics without writing files or database rows.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import secrets
 import sys
-from dataclasses import dataclass
+from collections import Counter
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -32,6 +35,7 @@ from eval.harness.metrics import (  # noqa: E402
 from server.engine.align import align_steps  # noqa: E402
 from server.engine.localize import localize_steps  # noqa: E402
 from server.engine.split import split_steps  # noqa: E402
+from server import gateway  # noqa: E402
 from server.schemas import Case, Step, now_iso  # noqa: E402
 
 
@@ -42,6 +46,7 @@ class Prediction:
     predicted_k: int | None
     predicted_type: str | None
     diagnosis_status: str
+    model_trace: dict[str, str] = field(default_factory=dict)
 
 
 def _fixture_paths() -> list[Path]:
@@ -66,7 +71,7 @@ def _read_prediction_input(path: Path) -> tuple[Case, list[Step], str]:
     return case, reference_steps, raw_input
 
 
-def _predict(path: Path) -> Prediction:
+def _predict(path: Path, mode: str) -> Prediction:
     case, reference_steps, raw_input = _read_prediction_input(path)
     synthetic_attempt_id = f"attempt_{secrets.token_hex(6)}"
     try:
@@ -75,19 +80,23 @@ def _predict(path: Path) -> Prediction:
         )
     except Exception:
         student_steps = []
+    force_local = mode == "local"
+    trace: dict[str, str] | None = {} if mode == "model" else None
     align = align_steps(
         student_steps,
         reference_steps,
         synthetic_attempt_id,
         case.case_id,
-        force_local=True,
+        force_local=force_local,
+        trace=trace,
     )
     diagnosis_status, first_error = localize_steps(
         align,
         student_steps,
         reference_steps,
         case.case_id,
-        force_local=True,
+        force_local=force_local,
+        trace=trace,
     )
     return Prediction(
         case_id=case.case_id,
@@ -95,6 +104,7 @@ def _predict(path: Path) -> Prediction:
         predicted_k=None if first_error is None else first_error.k,
         predicted_type=None if first_error is None else first_error.error_type,
         diagnosis_status=diagnosis_status,
+        model_trace=dict(trace or {}),
     )
 
 
@@ -147,7 +157,13 @@ def _display_optional(value: object) -> str:
     return "null" if value is None else str(value)
 
 
-def _build_report(paths: list[Path], predictions: list[Prediction]) -> str:
+def _build_report(
+    paths: list[Path],
+    predictions: list[Prediction],
+    *,
+    mode: str = "local",
+    model_stats: dict[str, dict[str, Any]] | None = None,
+) -> str:
     golds = [_read_gold(path) for path in paths]
     gold_split = [item[0] for item in golds]
     gold_ks = [item[1] for item in golds]
@@ -188,7 +204,7 @@ def _build_report(paths: list[Path], predictions: list[Prediction]) -> str:
     lines = [
         "# StepWhere 离线评测报告",
         "",
-        f"- 引擎模式：local",
+        f"- 引擎模式：{mode}",
         f"- 生成时间：{now_iso()}",
         f"- 评估总数 n：{len(paths)}",
         (
@@ -287,17 +303,90 @@ def _build_report(paths: list[Path], predictions: list[Prediction]) -> str:
             "本报告是离线工程基线，不代表真实用户效果；全文只读，未写入任何文件。",
         ]
     )
+    if mode == "model":
+        align_paths = Counter(
+            prediction.model_trace.get("align", "not_recorded")
+            for prediction in predictions
+        )
+        localize_paths = Counter(
+            prediction.model_trace.get("localize", "not_recorded")
+            for prediction in predictions
+        )
+        lines.extend(
+            [
+                "",
+                "## 模型调用统计",
+                "",
+                (
+                    "- align 路径：model="
+                    f"{align_paths.get('model', 0)}，fallback_local="
+                    f"{align_paths.get('fallback_local', 0)}"
+                ),
+                (
+                    "- localize 路径：model="
+                    f"{localize_paths.get('model', 0)}，fallback_local="
+                    f"{localize_paths.get('fallback_local', 0)}，"
+                    f"skipped_align_failed="
+                    f"{localize_paths.get('skipped_align_failed', 0)}"
+                ),
+            ]
+        )
+        for prompt_name in gateway.PROMPT_NAMES:
+            stat = (model_stats or {}).get(
+                prompt_name,
+                {"calls": 0, "ok": 0, "failures": {}},
+            )
+            failures = json.dumps(
+                stat.get("failures", {}),
+                ensure_ascii=False,
+                sort_keys=True,
+            )
+            lines.append(
+                f"- {prompt_name}：calls={stat.get('calls', 0)}，"
+                f"ok={stat.get('ok', 0)}，failures={failures}"
+            )
+        lines.extend(
+            [
+                "",
+                "## 逐例路径",
+                "",
+                "| case_id | align | localize |",
+                "|---|---|---|",
+            ]
+        )
+        for prediction in predictions:
+            lines.append(
+                f"| {prediction.case_id} | "
+                f"{prediction.model_trace.get('align', 'not_recorded')} | "
+                f"{prediction.model_trace.get('localize', 'not_recorded')} |"
+            )
     return "\n".join(lines)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description="StepWhere offline harness")
+    parser.add_argument(
+        "--mode",
+        choices=("local", "model"),
+        default="local",
+        help="prediction path; local is the default",
+    )
+    args = parser.parse_args(argv)
+    if args.mode == "model" and not gateway.model_enabled():
+        print(
+            "DEEPSEEK_API_KEY is required for --mode model",
+            file=sys.stderr,
+        )
+        return 2
+    if args.mode == "model":
+        gateway.reset_stats()
     paths = _fixture_paths()
     predictions: list[Prediction] = []
     for path in paths:
         try:
-            predictions.append(_predict(path))
+            predictions.append(_predict(path, args.mode))
         except Exception as exc:
             fixture_case_id = path.parent.name
             predictions.append(
@@ -309,7 +398,15 @@ def main() -> int:
                     diagnosis_status=f"prediction_error:{type(exc).__name__}",
                 )
             )
-    print(_build_report(paths, predictions))
+    model_stats = gateway.stats_snapshot() if args.mode == "model" else None
+    print(
+        _build_report(
+            paths,
+            predictions,
+            mode=args.mode,
+            model_stats=model_stats,
+        )
+    )
     return 0
 
 
