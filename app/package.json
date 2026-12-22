@@ -16,7 +16,9 @@
     "vue-router": "^4.0.0"
   },
   "devDependencies": {
+    "@vitejs/plugin-legacy": "7.2.1",
     "@vitejs/plugin-vue": "^6.0.0",
+    "terser": "5.51.4",
     "vite": "^7.0.0"
   }
 }
