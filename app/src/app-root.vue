@@ -15,6 +15,7 @@ import {
 import DemoBanner from './components/demo-banner.vue'
 import HintCard from './components/hint-card.vue'
 import ImagePicker from './components/image-picker.vue'
+import MathText from './components/math-text.vue'
 import ServerSettings from './components/server-settings.vue'
 import StepChain from './components/step-chain.vue'
 
@@ -111,8 +112,8 @@ onBeforeUnmount(() => {
         <template v-if="activePath === '/' || activePath === '/capture'">
           <div class="card">
             <p class="eyebrow">只读示例 · 演示模式</p>
-            <h2>{{ demoCase.case.title }}</h2>
-            <p>{{ demoCase.case.stem }}</p>
+            <h2><MathText :text="demoCase.case.title" /></h2>
+            <p><MathText :text="demoCase.case.stem" /></p>
             <p v-if="demoCase.notice && demoCase.notice !== demoState.notice" class="muted">
               {{ demoCase.notice }}
             </p>
@@ -142,7 +143,7 @@ onBeforeUnmount(() => {
             <template v-if="demoCase.first_error">
               <h3>从第 {{ demoCase.first_error.k }} 步开始错</h3>
               <p><strong>错误类型：</strong>{{ demoCase.first_error.error_type }}</p>
-              <p><strong>证据：</strong>{{ demoCase.first_error.evidence }}</p>
+              <p><strong>证据：</strong><MathText :text="demoCase.first_error.evidence" /></p>
             </template>
             <p v-else class="muted">演示模式：本示例没有首错。</p>
           </div>

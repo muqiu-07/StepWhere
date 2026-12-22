@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { diagnose, getAttempt, rememberAttemptId } from '../api-client.js'
 import HintCard from '../components/hint-card.vue'
+import MathText from '../components/math-text.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -72,7 +73,7 @@ onMounted(loadAndDiagnose)
             <strong>{{ firstError.confidence }}</strong>
           </div>
         </div>
-        <p><strong>证据：</strong>{{ firstError.evidence }}</p>
+        <p><strong>证据：</strong><MathText :text="firstError.evidence" /></p>
         <p v-if="firstError.confidence < 0.6" class="notice">
           自动定位把握不大，请自行核对
         </p>

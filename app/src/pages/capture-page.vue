@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { createAttempt, getCases, rememberAttemptId } from '../api-client.js'
 import ImagePicker from '../components/image-picker.vue'
+import MathText from '../components/math-text.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -85,7 +86,7 @@ onMounted(loadCases)
       </label>
       <div v-if="selectedCase" class="metric">
         <span class="muted">题干</span>
-        <strong>{{ selectedCase.stem }}</strong>
+        <strong><MathText :text="selectedCase.stem" /></strong>
       </div>
       <ImagePicker />
       <label class="field">

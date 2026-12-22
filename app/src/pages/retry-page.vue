@@ -8,6 +8,7 @@ import {
   retry,
 } from '../api-client.js'
 import HintCard from '../components/hint-card.vue'
+import MathText from '../components/math-text.vue'
 import StepChain from '../components/step-chain.vue'
 import StepEditor from '../components/step-editor.vue'
 
@@ -198,8 +199,8 @@ onMounted(loadAttempt)
       <p v-if="variantError" class="error" role="alert">{{ variantError }}</p>
       <div v-if="variant" class="variant-card">
         <p class="eyebrow">{{ variant.case_id }}</p>
-        <h3>{{ variant.title }}</h3>
-        <p>{{ variant.stem }}</p>
+        <h3><MathText :text="variant.title" /></h3>
+        <p><MathText :text="variant.stem" /></p>
         <button type="button" @click="startVariant">进入变式采集</button>
       </div>
     </div>
@@ -207,7 +208,7 @@ onMounted(loadAttempt)
     <div v-else-if="result === 'incorrect'" class="card">
       <h2>仍有错误：从第 {{ firstError?.k }} 步开始错</h2>
       <p><strong>错误类型：</strong>{{ firstError?.error_type }}</p>
-      <p><strong>证据：</strong>{{ firstError?.evidence }}</p>
+      <p><strong>证据：</strong><MathText :text="firstError?.evidence || ''" /></p>
       <p class="muted">可以继续修改并再次提交。</p>
     </div>
 

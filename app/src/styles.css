@@ -129,6 +129,29 @@ button.danger {
   box-shadow: 0 10px 30px rgb(28 40 34 / 20%);
 }
 
+/* Demo banner narrow screens: anchor the panel to the sticky banner instead of the
+   summary pill, otherwise the panel extends off the left edge of the viewport. */
+.demo-banner .server-settings.compact {
+  position: static;
+}
+
+.demo-banner .server-settings.compact[open] .server-settings-panel {
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  left: 0.65rem;
+  right: 0.65rem;
+  width: auto;
+  max-width: none;
+  max-height: 70vh;
+  overflow: auto;
+}
+
+.math-text sup {
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: super;
+}
+
 .server-settings-panel {
   display: grid;
   gap: 0.65rem;

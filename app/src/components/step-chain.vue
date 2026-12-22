@@ -1,4 +1,6 @@
 <script setup>
+import MathText from './math-text.vue'
+
 defineProps({
   steps: {
     type: Array,
@@ -12,7 +14,7 @@ defineProps({
     <li v-for="step in steps" :key="step.step_id || step._key || step.seq" class="step-row">
       <span class="step-number">{{ step.seq }}</span>
       <div>
-        <div>{{ step.content || step.latex || '（空步骤）' }}</div>
+        <div><MathText v-if="step.content || step.latex" :text="step.content || step.latex" /><template v-else>（空步骤）</template></div>
         <span v-if="step.source === 'split'" class="badge">自动切分</span>
         <span v-else-if="step.source === 'manual'" class="badge">手动校对</span>
       </div>
