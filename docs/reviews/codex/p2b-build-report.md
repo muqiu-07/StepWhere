@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 |---|---|
 | 版本 | v0（含 §11 R7 补记） |
-| 状态 | 已执行；v1.0.6 debug APK 已构建，Chrome 离线实测通过；真机 v1.0.5 已观察、v1.0.6 待复测（详见 §11） |
+| 状态 | 已执行；v1.0.6 核心修复已真机验证（5 tab 可切），v1.0.7 debug APK 已构建（§12 真机 UI 两处小修），待真机复测 |
 | 写入者 | CODEX（§11.5/§11.8 及文首收尾由 WorkBuddy 代记） |
 | 会签 | DS 有条件通过（2026-12-22，`docs/reviews/ds/p2b-countersign.md`） |
 | 基线 | `main` / `73c3dfc` / 2026-12-22 |
@@ -509,3 +509,23 @@ k 命中率：8/13 = 61.54%
 - 无模拟器，WebView 返回键、生命周期、进程回收和 WebView provider 切换后的稳定性仅能依赖真机。
 - 受限 Codex 沙箱中的标准 Gradle 命令会在 JDK ZipFS/签名锁清理阶段失败；**WorkBuddy 已在 12-22 12:37 完整重跑 `gradle.bat assembleDebug --no-daemon`（无 -x）成功（18s，哈希不变）**，本项关闭。
 - APK 已由 WorkBuddy 复制到 `D:\WorkBuddy\2026-12-20-17-22-35\StepWhere-debug.apk`（v1.0.6，4,236,424 字节，sha256 51e8b92f…c31a3），待用户真机复测。
+
+## 12. WorkBuddy 代修：v1.0.7 真机 UI 两处修正（2026-12-22 13:22）
+
+**真机 v1.0.6 观察（用户截图，OPPO R11 / MIUI 12.5.1 / Android 10 / Android System WebView）**：
+- 演示模式 5 tab 已可切（点击「重写」高亮并显示“参考步骤”只读区块 + “演示模式：重写页只读展示参考步骤，不保存”）；采集页只读示例与步骤链正常 → **v1.0.6 核心修复真机生效**。
+- 发现两处 UI 小问题：
+  1. 横幅 `position: fixed` 且 `.app-shell.demo-active` 的 `padding-top: 2.9rem` 小于窄屏实际横幅高度（文案折两行 + 按钮换行），顶部 eyebrow「可追溯的学习诊断」被横幅遮住一半（截图可见）。
+  2. 点过「重试连接」后按钮残留 `:hover` 态：`button:hover:not(:disabled)` 的深绿背景覆盖 `.demo-banner button` 浅底，但文字仍为深棕 → 按钮深绿底深字对比度低、几乎不可读（截图可见）。
+
+**修正（`app/src/styles.css` + `app/android/app/build.gradle`）**：
+- `.demo-banner` 改 `position: sticky; top: 0`（留在文档流占位，不再遮挡；删去 `.app-shell.demo-active { padding-top: 2.9rem }`）。
+- 增加 `.demo-banner button:hover:not(:disabled) { background: #efe6d6; color: #5b281f; }` 与 `.demo-banner button:disabled { background: #fff6e9; color: #5b281f; }`（触屏 hover 残留/禁用态仍浅底深字）。
+- `build.gradle` versionCode 7 / versionName "1.0.7"。
+
+**构建与复核（WorkBuddy 完整执行，无 -x）**：
+- `npm.cmd run build`：39 modules，built in 7.64s；`cap.cmd sync android` 成功。
+- `gradle.bat assembleDebug --no-daemon --console=plain`：BUILD SUCCESSFUL in 18s（30 executed, 55 up-to-date）。
+- APK：`app/android/app/build/outputs/apk/debug/app-debug.apk`，4,236,424 字节，sha256 `78ca26cd03aa29e155b76b7fe86a5531b8fa14247d16ef16025424c873705494`；aapt2 `versionCode='7' versionName='1.0.7'`；APK 内 `index-DxfproIM.css` 含 `position:sticky` 与 `.demo-banner button:hover:not(:disabled)`/`:disabled` 规则；资源 `index-B-L2xHzj.js`、`index-legacy-bmPxjGqh.js`。
+- 已复制到 `D:\WorkBuddy\2026-12-20-17-22-35\StepWhere-debug.apk`（4,236,424 字节，sha256 78ca26cd…5494）。
+- 未真机复测（待用户安装 v1.0.7 后反馈）；harness 不涉及（仅 CSS/版本号改动）。

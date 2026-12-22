@@ -54,12 +54,8 @@ button.danger {
   min-height: 100vh;
 }
 
-.app-shell.demo-active {
-  padding-top: 2.9rem;
-}
-
 .demo-banner {
-  position: fixed;
+  position: sticky;
   z-index: 50;
   top: 0;
   left: 0;
@@ -81,6 +77,16 @@ button.danger {
 .demo-banner button {
   padding: 0.35rem 0.6rem;
   font-size: 0.8rem;
+  background: #fff6e9;
+  color: #5b281f;
+}
+
+.demo-banner button:hover:not(:disabled) {
+  background: #efe6d6;
+  color: #5b281f;
+}
+
+.demo-banner button:disabled {
   background: #fff6e9;
   color: #5b281f;
 }
