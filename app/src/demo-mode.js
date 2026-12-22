@@ -1,5 +1,6 @@
 import { reactive, readonly } from 'vue'
 import demoCase from './fixtures/demo-case.json'
+import { apiUrl } from './server-config.js'
 
 export const DEMO_NOTICE = '演示模式 / 非真实诊断'
 
@@ -36,7 +37,7 @@ export async function probeBackend() {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), 2500)
     try {
-      const response = await fetch('/api/health', {
+      const response = await fetch(apiUrl('/api/health'), {
         method: 'GET',
         cache: 'no-store',
         signal: controller.signal,

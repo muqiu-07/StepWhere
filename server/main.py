@@ -2,11 +2,25 @@
 
 from __future__ import annotations
 
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from server import storage
 from server.routes import router
+
+
+def _cors_origins() -> list[str]:
+    configured = os.environ.get("STEPWHERE_CORS_ORIGINS")
+    if configured is None:
+        return [
+            "http://127.0.0.1:5173",
+            "http://localhost:5173",
+        ]
+    if configured.strip() == "*":
+        return ["*"]
+    return [origin.strip() for origin in configured.split(",") if origin.strip()]
 
 
 def create_app() -> FastAPI:
@@ -18,10 +32,7 @@ def create_app() -> FastAPI:
     )
     application.add_middleware(
         CORSMiddleware,
-        allow_origins=[
-            "http://127.0.0.1:5173",
-            "http://localhost:5173",
-        ],
+        allow_origins=_cors_origins(),
         allow_credentials=False,
         allow_methods=["GET", "POST", "PUT", "OPTIONS"],
         allow_headers=["Content-Type"],

@@ -15,6 +15,7 @@ import {
 import DemoBanner from './components/demo-banner.vue'
 import HintCard from './components/hint-card.vue'
 import ImagePicker from './components/image-picker.vue'
+import ServerSettings from './components/server-settings.vue'
 import StepChain from './components/step-chain.vue'
 
 const route = useRoute()
@@ -167,7 +168,12 @@ onBeforeUnmount(() => {
         </div>
       </section>
 
-      <router-view v-else />
+      <template v-else>
+        <div class="online-settings-shell">
+          <ServerSettings compact />
+        </div>
+        <router-view />
+      </template>
     </main>
   </div>
 </template>

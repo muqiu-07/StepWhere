@@ -1,14 +1,36 @@
 apply plugin: 'com.android.application'
 
+def keystorePropertiesFile = rootProject.file('../../keystore.properties')
+def releaseSigningAvailable = keystorePropertiesFile.exists()
+def releaseKeystoreProperties = new Properties()
+
+if (releaseSigningAvailable) {
+    releaseKeystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+} else {
+    logger.warn('WARNING: keystore.properties not found; release signing is disabled.')
+}
+
 android {
     namespace "com.stepwhere.app"
     compileSdk rootProject.ext.compileSdkVersion
+
+    signingConfigs {
+        if (releaseSigningAvailable) {
+            release {
+                storeFile rootProject.file(releaseKeystoreProperties['storeFile'])
+                storePassword releaseKeystoreProperties['storePassword']
+                keyAlias releaseKeystoreProperties['keyAlias']
+                keyPassword releaseKeystoreProperties['keyPassword']
+            }
+        }
+    }
+
     defaultConfig {
         applicationId "com.stepwhere.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 9
-        versionName "1.0.9"
+        versionCode 10
+        versionName "1.0.10"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -19,6 +41,9 @@ android {
     buildTypes {
         release {
             minifyEnabled false
+            if (releaseSigningAvailable) {
+                signingConfig signingConfigs.release
+            }
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }

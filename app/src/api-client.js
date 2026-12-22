@@ -3,6 +3,7 @@ import {
   leaveDemoMode,
   probeBackend,
 } from './demo-mode.js'
+import { apiUrl } from './server-config.js'
 
 export const ATTEMPT_STORAGE_KEY = 'stepwhere_attempt_id'
 export const ATTEMPT_CHANGED_EVENT = 'stepwhere-attempt-changed'
@@ -70,7 +71,7 @@ async function request(path, options = {}) {
   }
   let response
   try {
-    response = await fetch(path, { ...options, headers })
+    response = await fetch(apiUrl(path), { ...options, headers })
   } catch {
     activateDemoMode()
     void probeBackend()

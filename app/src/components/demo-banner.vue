@@ -1,5 +1,6 @@
 <script setup>
 import { demoState, probeBackend } from '../demo-mode.js'
+import ServerSettings from './server-settings.vue'
 </script>
 
 <template>
@@ -8,5 +9,6 @@ import { demoState, probeBackend } from '../demo-mode.js'
     <button type="button" class="secondary" :disabled="demoState.checking" @click="probeBackend">
       {{ demoState.checking ? '正在检查…' : '重试连接' }}
     </button>
+    <ServerSettings compact />
   </aside>
 </template>
