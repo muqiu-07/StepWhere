@@ -188,6 +188,73 @@ textarea {
   border-radius: 10px;
 }
 
+.image-entry {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.image-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.image-picker-button {
+  min-height: 44px;
+}
+
+.image-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.image-help {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.inline-error {
+  margin: 0;
+}
+
+.image-preview {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.75rem;
+  background: #f1eee5;
+  border-radius: 12px;
+}
+
+.image-preview-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.image-preview-header button {
+  min-height: 44px;
+}
+
+.image-preview-content {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 420px;
+  margin: 0 auto;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
 textarea {
   min-height: 8rem;
   resize: vertical;
