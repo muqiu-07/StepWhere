@@ -1,0 +1,87 @@
+{
+  "case": {
+    "case_id": "case_018",
+    "title": "级数题：交错级数误用莱布尼茨判别法",
+    "subject": "calculus",
+    "stem": "判断级数 ∑_{n=1}^{∞} (-1)^n n/(n+1) 的敛散性。",
+    "case_type": "main",
+    "variant_of_case_id": null,
+    "reference_step_ids": [
+      "step_ref_018_1",
+      "step_ref_018_2",
+      "step_ref_018_3"
+    ],
+    "difficulty": "easy",
+    "tags": [
+      "series",
+      "alternating-series",
+      "leibniz-test"
+    ],
+    "source": "seed",
+    "created_at": "2026-12-22T00:00:00+08:00",
+    "active": true
+  },
+  "reference_steps": [
+    {
+      "step_id": "step_ref_018_1",
+      "case_id": "case_018",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 1,
+      "content": "记 b_n = n/(n+1)，则原级数为 ∑ (-1)^n b_n。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-22T00:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_018_2",
+      "case_id": "case_018",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 2,
+      "content": "因为 b_n → 1 ≠ 0，通项 (-1)^n b_n 不趋于 0。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-22T00:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_018_3",
+      "case_id": "case_018",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 3,
+      "content": "由级数收敛的必要条件，原级数发散。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-22T00:00:00+08:00"
+    }
+  ],
+  "student_raw_input": "令 b_n = n/(n+1)，原级数是交错级数 ∑ (-1)^n b_n。\nb_n 随 n 增大而增大且始终小于 1，所以由莱布尼茨判别法，原级数收敛。\n因此原级数收敛。",
+  "gold": {
+    "student_steps": [
+      {
+        "seq": 1,
+        "content": "令 b_n = n/(n+1)，原级数是交错级数 ∑ (-1)^n b_n。"
+      },
+      {
+        "seq": 2,
+        "content": "b_n 随 n 增大而增大且始终小于 1，所以由莱布尼茨判别法，原级数收敛。"
+      },
+      {
+        "seq": 3,
+        "content": "因此原级数收敛。"
+      }
+    ],
+    "first_error": {
+      "k": 2,
+      "error_type": "方法",
+      "evidence": "莱布尼茨判别法要求 b_n 单调递减且趋于 0；这里 b_n 递增趋于 1，路线不适用。"
+    }
+  }
+}

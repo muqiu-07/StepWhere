@@ -1,0 +1,105 @@
+{
+  "case": {
+    "case_id": "case_017",
+    "title": "积分题：多项式定积分的常数项漏算",
+    "subject": "calculus",
+    "stem": "计算定积分：∫_0^1 (2x+1)^2 dx。",
+    "case_type": "main",
+    "variant_of_case_id": null,
+    "reference_step_ids": [
+      "step_ref_017_1",
+      "step_ref_017_2",
+      "step_ref_017_3",
+      "step_ref_017_4"
+    ],
+    "difficulty": "medium",
+    "tags": [
+      "integral",
+      "definite-integral",
+      "polynomial"
+    ],
+    "source": "seed",
+    "created_at": "2026-12-22T00:00:00+08:00",
+    "active": true
+  },
+  "reference_steps": [
+    {
+      "step_id": "step_ref_017_1",
+      "case_id": "case_017",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 1,
+      "content": "展开被积函数：(2x+1)^2 = 4x^2 + 4x + 1。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-22T00:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_017_2",
+      "case_id": "case_017",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 2,
+      "content": "一个原函数为 (4/3)x^3 + 2x^2 + x。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-22T00:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_017_3",
+      "case_id": "case_017",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 3,
+      "content": "由牛顿-莱布尼茨公式，原积分 = [(4/3)x^3 + 2x^2 + x]_0^1。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-22T00:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_017_4",
+      "case_id": "case_017",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 4,
+      "content": "代入得原积分 = 4/3 + 2 + 1 = 13/3。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-22T00:00:00+08:00"
+    }
+  ],
+  "student_raw_input": "把被积函数展开为 4x^2 + 4x + 1。\n其原函数为 (4/3)x^3 + 2x^2 + x。\n代入上下限，原积分 = 4/3 + 2 = 10/3。\n所以原积分 = 10/3。",
+  "gold": {
+    "student_steps": [
+      {
+        "seq": 1,
+        "content": "把被积函数展开为 4x^2 + 4x + 1。"
+      },
+      {
+        "seq": 2,
+        "content": "其原函数为 (4/3)x^3 + 2x^2 + x。"
+      },
+      {
+        "seq": 3,
+        "content": "代入上下限，原积分 = 4/3 + 2 = 10/3。"
+      },
+      {
+        "seq": 4,
+        "content": "所以原积分 = 10/3。"
+      }
+    ],
+    "first_error": {
+      "k": 3,
+      "error_type": "计算",
+      "evidence": "原函数在 x=1 处为 4/3+2+1，代入时漏掉了常数项 1，结果应为 13/3。"
+    }
+  }
+}

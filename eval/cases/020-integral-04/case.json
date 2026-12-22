@@ -1,0 +1,87 @@
+{
+  "case": {
+    "case_id": "case_020",
+    "title": "积分题：反正切函数的原函数误记为对数",
+    "subject": "calculus",
+    "stem": "计算定积分：∫_0^1 1/(1+x^2) dx。",
+    "case_type": "main",
+    "variant_of_case_id": null,
+    "reference_step_ids": [
+      "step_ref_020_1",
+      "step_ref_020_2",
+      "step_ref_020_3"
+    ],
+    "difficulty": "easy",
+    "tags": [
+      "integral",
+      "definite-integral",
+      "arctangent"
+    ],
+    "source": "seed",
+    "created_at": "2026-12-22T00:00:00+08:00",
+    "active": true
+  },
+  "reference_steps": [
+    {
+      "step_id": "step_ref_020_1",
+      "case_id": "case_020",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 1,
+      "content": "被积函数 1/(1+x^2) 在 [0,1] 上连续，定积分存在。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-22T00:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_020_2",
+      "case_id": "case_020",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 2,
+      "content": "它的一个原函数是 arctan x。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-22T00:00:00+08:00"
+    },
+    {
+      "step_id": "step_ref_020_3",
+      "case_id": "case_020",
+      "attempt_id": null,
+      "owner_type": "reference",
+      "seq": 3,
+      "content": "由牛顿-莱布尼茨公式，原积分 = arctan 1 - arctan 0 = π/4。",
+      "latex": null,
+      "source": "reference",
+      "ocr_confidence": null,
+      "status": "active",
+      "created_at": "2026-12-22T00:00:00+08:00"
+    }
+  ],
+  "student_raw_input": "函数 1/(1+x^2) 在区间 [0,1] 上连续。\n取原函数为 ln(1+x^2)。\n代入上下限，原积分 = ln 2 - ln 1 = ln 2。",
+  "gold": {
+    "student_steps": [
+      {
+        "seq": 1,
+        "content": "函数 1/(1+x^2) 在区间 [0,1] 上连续。"
+      },
+      {
+        "seq": 2,
+        "content": "取原函数为 ln(1+x^2)。"
+      },
+      {
+        "seq": 3,
+        "content": "代入上下限，原积分 = ln 2 - ln 1 = ln 2。"
+      }
+    ],
+    "first_error": {
+      "k": 2,
+      "error_type": "概念",
+      "evidence": "1/(1+x^2) 的原函数是 arctan x，不是 ln(1+x^2)。"
+    }
+  }
+}

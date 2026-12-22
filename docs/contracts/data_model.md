@@ -3,10 +3,11 @@
 | 项目 | 内容 |
 |---|---|
 | 版本 | v1.0 |
-| 状态 | 已冻结（2026-12-21） |
+| 状态 | 已冻结（2026-12-21）；CR-0005 窄同步 |
 | 写入者 | DS |
 | 会签 | CODEX（已会签：`docs/reviews/codex/feasibility.md`） |
 | 依赖 | `docs/COLLAB.md` v1.0 |
+| 最后更新 | 2026-12-22 |
 
 ## 1. 约定
 
@@ -311,6 +312,8 @@
 - 重写作答必须有 `parent_attempt_id`，且与该父作答的 `learner_id`、`case_id` 相同；父子之间至少存在一条指向父作答的 `Hint`。
 - 一个作答至多有一个父子关系；同一题目、同一学习者一次只允许一条活动重写链（`attempt_no` 更大者为新作答）。
 - `MistakePattern.variant_status=not_assigned` 时 `variant_case_id` 与 `variant_attempt_id` 必须为空；`assigned` 时必须有 `variant_case_id`；`passed` 或 `failed` 时还必须有 `variant_attempt_id`。
+- 变式题（`Case.case_type=variant`）的作答在 diagnose 阶段得到 `no_error`（无 `FirstError`）时，该 `Attempt.status=verified`、`Attempt.result=correct`；匹配到 `MistakePattern` 时，`MistakePattern.variant_status=passed` 且 `variant_attempt_id` 指向该 `Attempt`。该路径不触发 verify 引擎，也不需要 retry。
+- 非变式题的 `no_error` 保持 `Attempt.status=diagnosed`、`Attempt.result=pending`，且不产生 `MistakePattern`；变式作答有错时仍走 diagnose→retry→verify 原路径。
 - 任何对象都不得出现真实身份信息、API 密钥或完整个人联系方式。
 
 ## 4. 五个评测指标

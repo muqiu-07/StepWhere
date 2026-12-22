@@ -3,11 +3,11 @@
 | 项目 | 内容 |
 |---|---|
 | 版本 | v1.0 |
-| 状态 | 已冻结（2026-12-21） |
+| 状态 | 已冻结（2026-12-21）；CR-0005 窄同步 |
 | 写入者 | DS |
 | 会签 | CODEX（已会签：`docs/reviews/codex/feasibility.md`） |
 | 依赖 | `docs/COLLAB.md` v1.0、`docs/contracts/data_model.md` v1.0 |
-| 最后更新 | 2026-12-21 |
+| 最后更新 | 2026-12-22 |
 
 > 本文件是计划，不是完成声明。除文件清单标为“本步已创建”的文档外，代码、评测数据、Android 构建、模型接入和指标均**未验证**。文件归属以 `docs/COLLAB.md` 为准；冲突时以 COLLAB 为准并记入 DS 审查。
 
@@ -89,6 +89,8 @@ StepWhere 要让学习者完成一条可追溯的学习闭环：
 
 变式优先使用 DS 提供或已存在的 `variant` 题目；待 CODEX 会签决定是否在 P2 增加生成式变式。当前不为此新建一个引擎环节。
 
+变式 no_error 收口（CR-0005）：变式题（`Case.case_type=variant`）的作答在 diagnose 阶段得到 `no_error`（无 `FirstError`）时，该 `Attempt.status=verified`、`Attempt.result=correct`；匹配到 `MistakePattern` 时，`variant_status=passed` 且写入 `variant_attempt_id`。该路径不触发 verify 引擎、不需要 retry。非变式的 `no_error` 保持 `diagnosed/pending`，不产生 `MistakePattern`；变式作答有错仍走 diagnose→retry→verify 原路径。
+
 ### 3.2 统一失败降级
 
 - **手写不稳 / OCR 或切分置信度低**：回退到手动输入或手动补步骤，保留 `ocr_confidence`，不把低质量切分直接送入对齐。
@@ -99,7 +101,7 @@ StepWhere 要让学习者完成一条可追溯的学习闭环：
 
 ### 3.3 作答状态流
 
-主链：`capturing → submitted → reviewed → diagnosed → hinted → verified`；任一时刻可转 `abandoned`。第 7 步的重写是**新的子 `Attempt`**（`parent_attempt_id` 指向原作答），子作答走 `submitted → verified`；失败时不回填父作答。
+主链：`capturing → submitted → reviewed → diagnosed → hinted → verified`；任一时刻可转 `abandoned`。第 7 步的重写是**新的子 `Attempt`**（`parent_attempt_id` 指向原作答），子作答走 `submitted → verified`；失败时不回填父作答。变式题在 diagnose 阶段得到 `no_error` 时直接收口为 `verified/correct`，不经过提示与重写；匹配的 `MistakePattern.variant_status` 置 `passed` 并写入 `variant_attempt_id`。非变式 `no_error` 仍保持 `diagnosed/pending`。
 
 ## 4. 接口契约索引
 
@@ -234,13 +236,15 @@ StepWhere 要让学习者完成一条可追溯的学习闭环：
 | 75 | `eval/cases/020-integral-04/case.json` | DS | P2 | 否 | 否 |
 | 76 | `eval/reports/README.md` | DS | P1 | 否 | 否 |
 | 77 | `eval/reports/p1-baseline-local.md` | DS | P1 | 否 | 否 |
+| 78 | `eval/reports/hint-rubric.md` | DS | P2 | 否 | 是 |
+| 79 | `docs/reviews/ds/p2a-countersign.md` | DS | P2 | 否 | 是 |
 
 生成物说明：`app/android/**` 由 Capacitor 生成，整体归 CODEX，不逐文件纳入本表；`app/package-lock.json` 由 npm 生成，归 CODEX；运行时 SQLite 文件不入库（具体位置与忽略规则待 CODEX 会签）。
 
 ## 7. 待 CODEX 会签
 
 1. **[待 CODEX 会签]** P0–P3 的 3/7/7/6 天排期、P1 全链路与 P2 Android/OCR 是否能在单人条件下完成，需要给出不可行项及替代优先级。
-2. **[待 CODEX 会签]** 本机已具备的 Node、JDK、Android SDK/模拟器情况；缺失时 P2 的构建验收如何验证。
+2. **[已核实]** 本机 Android SDK（platforms/android-35、build-tools/35.0.0、platform-tools adb 37.0.3）与 JDK 21 已存在，且无 emulator/system-images。构建与真机安装以 CODEX R6 报告 `docs/reviews/codex/p2b-env-report.md` 为准；报告已落盘（待会签），记录 Capacitor 安装被 registry 连接阻断、APK 未构建且未安装，会签前不写已验证。
 3. **[待 CODEX 会签]** `CODEOWNERS` 的角色句柄如何映射为平台可识别的 owner；这份表以 COLLAB 为最终依据。
 4. **[待 CODEX 会签]** Android 最低 API、Capacitor 版本与构建产物路径，不凭猜测写入项目计划。
 5. **[待 CODEX 会签]** 模型/OCR 供应方、调用方式、超时/重试和离线替身；Prompt 文件由 DS 提供，密钥只从环境变量读取。
