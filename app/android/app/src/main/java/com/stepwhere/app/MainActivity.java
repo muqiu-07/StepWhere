@@ -36,12 +36,20 @@ public class MainActivity extends BridgeActivity {
             @Override
             public void run() {
                 final String pkgInfo = describeWebViewPackage();
+                String base = "StepWhere 诊断 v" + appVersion()
+                        + "\n" + pkgInfo
+                        + "\nurl=" + (webView == null ? "null" : webView.getUrl())
+                        + " progress=" + (webView == null ? -1 : webView.getProgress())
+                        + " contentH=" + (webView == null ? -1 : webView.getContentHeight())
+                        + " vis=" + (webView == null ? -1 : webView.getVisibility())
+                        + " size=" + (webView == null ? "-" : webView.getWidth() + "x" + webView.getHeight());
+                diag.setVisibility(View.VISIBLE);
+                diag.setText(base + "\nstate=evaluate pending");
                 if (webView == null) {
-                    diag.setVisibility(View.VISIBLE);
-                    diag.setText("StepWhere 诊断：WebView 为空\n" + pkgInfo);
                     return;
                 }
                 String js = "(function(){try{var r=document.getElementById('app');var n=r?r.children.length:-1;if(n>0)return 'OK';return 'FAIL href='+location.href+' ready='+document.readyState+' children='+n+' boot='+(window.__swBootError||'')+' body='+((document.body&&document.body.innerText)||'').slice(0,80);}catch(e){return 'JSERR '+e.message;}})()";
+                final String finalBase = base;
                 webView.evaluateJavascript(js, new ValueCallback<String>() {
                     @Override
                     public void onReceiveValue(String value) {
@@ -51,14 +59,20 @@ public class MainActivity extends BridgeActivity {
                             return;
                         }
                         diag.setVisibility(View.VISIBLE);
-                        diag.setText("StepWhere 诊断\n" + pkgInfo
-                                + "\nurl=" + webView.getUrl()
-                                + " progress=" + webView.getProgress()
-                                + "\nstate=" + value);
+                        diag.setText(finalBase + "\nstate=" + value);
                     }
                 });
             }
         }, 6000);
+    }
+
+    private String appVersion() {
+        try {
+            PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+            return info.versionName + "(" + info.versionCode + ")";
+        } catch (Throwable t) {
+            return "?";
+        }
     }
 
     private String describeWebViewPackage() {
