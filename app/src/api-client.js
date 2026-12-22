@@ -78,13 +78,21 @@ async function request(path, options = {}) {
   }
   leaveDemoMode()
   const text = await response.text()
+  const contentType = (response.headers.get('content-type') || '').toLowerCase()
   let payload = null
   if (text) {
     try {
       payload = JSON.parse(text)
     } catch {
-      payload = text
+      payload = null
     }
+  }
+  // 离线壳（Capacitor html5mode）或静态服务器会把 /api/* 回退成 index.html 并返回 200 text/html，
+  // 这类响应不是后端 JSON，必须按“后端不可用”处理并进入只读演示模式。
+  if (response.ok && (contentType.includes('text/html') || (text && payload === null))) {
+    activateDemoMode()
+    void probeBackend()
+    throw new Error('无法连接后端，已进入只读演示模式。')
   }
   if (!response.ok) {
     let detail = payload?.detail

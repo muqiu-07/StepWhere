@@ -26,7 +26,11 @@ async function loadCases() {
   loading.value = true
   error.value = ''
   try {
-    cases.value = await getCases()
+    const list = await getCases()
+    if (!Array.isArray(list)) {
+      throw new Error('题目列表格式异常，无法加载题目。')
+    }
+    cases.value = list
     if (cases.value.length) {
       const requested = String(route.query.case || '')
       selectedCaseId.value = cases.value.some((item) => item.case_id === requested)

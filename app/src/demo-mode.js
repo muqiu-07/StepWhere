@@ -44,6 +44,19 @@ export async function probeBackend() {
       if (!response.ok) {
         throw new Error(`health ${response.status}`)
       }
+      // 静态托管 / Capacitor 壳的 html5mode 会把 /api/health 回退成 index.html（200 text/html），
+      // 必须确认响应是 JSON 且 ok===true，否则不能当作后端在线。
+      const contentType = (response.headers.get('content-type') || '').toLowerCase()
+      const text = await response.text()
+      let payload = null
+      try {
+        payload = JSON.parse(text)
+      } catch {
+        payload = null
+      }
+      if (!contentType.includes('json') || !payload || payload.ok !== true) {
+        throw new Error('health response is not json')
+      }
       leaveDemoMode()
       return true
     } catch {
