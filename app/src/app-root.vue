@@ -14,6 +14,7 @@ import {
 } from './demo-mode.js'
 import DemoBanner from './components/demo-banner.vue'
 import HintCard from './components/hint-card.vue'
+import ImagePicker from './components/image-picker.vue'
 import StepChain from './components/step-chain.vue'
 
 const route = useRoute()
@@ -114,6 +115,10 @@ onBeforeUnmount(() => {
             <p v-if="demoCase.notice && demoCase.notice !== demoState.notice" class="muted">
               {{ demoCase.notice }}
             </p>
+          </div>
+          <div class="card">
+            <p class="eyebrow">只读示例 · 演示模式</p>
+            <ImagePicker demo />
           </div>
           <div class="card">
             <p class="eyebrow">只读示例 · 演示模式</p>
