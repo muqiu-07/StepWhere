@@ -188,6 +188,35 @@
   .dl-card .btn:hover { background: #fff; }
   .dl-meta { margin-top: 18px; font-size: 12.5px; color: rgb(243 239 228 / 72%); line-height: 1.8; }
   .dl-meta code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #f3efe4; word-break: break-all; }
+  .dl-main { display: flex; gap: 20px; align-items: flex-start; justify-content: space-between; }
+  .dl-info { min-width: 0; }
+  .qr-box {
+    flex: none; width: 170px; background: #fff; color: var(--ink); border-radius: 16px;
+    padding: 12px 12px 10px; text-align: center; box-shadow: 0 12px 26px -18px rgb(0 0 0 / 50%);
+  }
+  .qr-box img { width: 100%; height: auto; border-radius: 6px; }
+  .qr-box b { display: block; font-size: 12.5px; margin-top: 7px; line-height: 1.35; }
+  .qr-box span { display: block; font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+  .qr-mobile-tip { display: none; margin-top: 14px; font-size: 13px; color: rgb(243 239 228 / 82%); }
+  @media (max-width: 620px) {
+    .qr-box { display: none; }
+    .qr-mobile-tip { display: block; }
+  }
+  .share-card {
+    margin-top: 22px; display: flex; gap: 20px; align-items: center;
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 24px;
+  }
+  .share-card .share-qr {
+    width: 128px; height: 128px; flex: none; background: #fff; border: 1px solid var(--line);
+    border-radius: 12px; padding: 6px;
+  }
+  .share-card h3 { margin: 0 0 6px; font-size: 16px; }
+  .share-card p { margin: 0 0 6px; color: var(--ink-2); font-size: 14px; }
+  .share-card .share-url { color: var(--green); font-weight: 600; font-size: 13.5px; word-break: break-all; }
+  @media (max-width: 620px) {
+    .share-card { flex-direction: column; align-items: flex-start; }
+    .share-card .share-qr { display: none; }
+  }
   .how { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 24px; }
   .how h3 { margin: 0 0 10px; font-size: 16px; }
   .how ol { margin: 0 0 14px; padding-left: 20px; color: var(--ink-2); font-size: 14px; }
@@ -377,15 +406,25 @@
       </div>
       <div class="dl-grid">
         <div class="dl-card">
-          <span class="ver">最新版本 · v1.0.12（versionCode 12）</span>
-          <h3>StepWhere-release.apk</h3>
-          <p>Android 6.0 及以上 · 约 3.2 MB · 通用包（无需选架构）</p>
-          <a class="btn" href="downloads/StepWhere-v1.0.12-release.apk" download>下载安装包（APK）</a>
-          <div class="dl-meta">
-            大小：3,338,026 字节<br>
-            SHA-256：<code>7e8aeda842f09ad576965050997c9027fd44926d3072b1ddc9036ff16f748093</code><br>
-            签名：v1 + v2 校验通过，证书 CN=StepWhere
+          <div class="dl-main">
+            <div class="dl-info">
+              <span class="ver">最新版本 · v1.0.12（versionCode 12）</span>
+              <h3>StepWhere-release.apk</h3>
+              <p>Android 6.0 及以上 · 约 3.2 MB · 通用包（无需选架构）</p>
+              <a class="btn" href="downloads/StepWhere-v1.0.12-release.apk" download>下载安装包（APK）</a>
+              <div class="dl-meta">
+                大小：3,338,026 字节<br>
+                SHA-256：<code>7e8aeda842f09ad576965050997c9027fd44926d3072b1ddc9036ff16f748093</code><br>
+                签名：v1 + v2 校验通过，证书 CN=StepWhere
+              </div>
+            </div>
+            <div class="qr-box">
+              <img src="assets/qr-apk.png" alt="手机扫码直接下载 StepWhere v1.0.12 Android 安装包" width="516" height="516">
+              <b>手机扫码直接下载</b>
+              <span>v1.0.12 · 3.2 MB · 安卓 6.0+</span>
+            </div>
           </div>
+          <div class="qr-mobile-tip">你正在用手机访问，直接点上方「下载安装包（APK）」即可。</div>
         </div>
         <div class="how">
           <h3>安装与使用</h3>
@@ -395,6 +434,14 @@
             <li>想跑完整诊断：在电脑启动后端（仓库根执行 <code>.venv\Scripts\python.exe -m uvicorn server.main:app --host 0.0.0.0 --port 8000</code>，并设 <code>STEPWHERE_CORS_ORIGINS=*</code>），手机与电脑连同一 Wi-Fi，在 App「服务器地址」填 <code>http://&lt;电脑局域网IP&gt;:8000</code>，点「保存并重试」。</li>
           </ol>
           <div class="tip">局域网演示使用明文 HTTP，仅用于现场联调与演示；正式部署应改为 HTTPS 并关闭明文放行。App 不采集校名、姓名、学号或联系方式，学习记录只挂在匿名 learner_id 下。</div>
+        </div>
+      </div>
+      <div class="share-card">
+        <img class="share-qr" src="assets/qr-page.png" alt="手机扫码打开 StepWhere 落地页" width="420" height="420">
+        <div>
+          <h3>分享给朋友</h3>
+          <p>让朋友用手机相机或浏览器扫这个码，打开落地页先看介绍、截图和评测，再点「下载 Android 安装包」；也可以直接扫上方下载卡里的二维码，一步下载 APK。</p>
+          <p class="share-url">https://muqiu-07.github.io/StepWhere/</p>
         </div>
       </div>
       <div class="history">
