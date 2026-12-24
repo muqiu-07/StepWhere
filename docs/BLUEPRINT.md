@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 |---|---|
 | 版本 | v1.0 |
-| 状态 | 已冻结（2026-12-21）；CR-0006 窄同步 |
+| 状态 | 已冻结（2026-12-21）；CR-0007 窄同步 |
 | 写入者 | DS |
 | 会签 | CODEX（已会签：`docs/reviews/codex/feasibility.md`） |
 | 依赖 | `docs/COLLAB.md` v1.0、`docs/contracts/data_model.md` v1.0 |
@@ -73,6 +73,8 @@ StepWhere 要让学习者完成一条可追溯的学习闭环：
 **自建订正题（CR-0006，预批准；待 CODEX 实现与验收）**：学生在已有答案或参考解的前提下，提供题干与 1–30 条有序参考步骤，即可进入现有诊断链；复用 `Case`/`Step`，`source=user_input`、`case_type=main`，仅存本机运行库，不进入 `eval/cases` 或 n=20 指标，不做 OCR、不生成答案。本地规则只做字面/数值对齐，不保证效果；建议在线模型模式，但模型路径效果尚未验证。
 
 **概念小卡（CR-0006，预批准；待 CODEX 实现与验收）**：`app/src/fixtures/glossary.json` 只提供术语解释（定义、适用条件、最小反例/自查例）。提示卡在现有 `Hint` 下方按 `hint_text` 与第 k 步学生步骤原文匹配 `term`/`aliases`，最多展示 4 张；只展示，不改 `Hint.hint_text` 或 `Hint` 契约，不新增业务对象/字段，不进行自由对话，不提供本题答案。
+
+**离线演练包（CR-0007，预批准；v1.2.0，待 CODEX 实现与验收）**：在无外网、无域名、无 key 条件下用本地规则和本机演练库练习既有 10 题，后端同源托管前端并提供 /practice 四步；练习记录仅存本机、可在题库页清空，不写入 `eval/**`、不计入任何评测报告。正式演示仍用在线版。**离线演练包（v1.2.0）为交付体验，不构成猜想证据。**
 
 ## 3. 七步链路
 
@@ -248,6 +250,14 @@ StepWhere 要让学习者完成一条可追溯的学习闭环：
 | 81 | `docs/CR/CR-0006-custom-case-glossary.md` | DS | P3 | 否 | 是（本步已创建） |
 | 82 | `docs/materials/custom-case-and-glossary.md` | DS | P3 | 否 | 是（本步已创建） |
 | 83 | `docs/reviews/codex/r15-custom-case-glossary-report.md` | CODEX | P3 | 否 | 否（待 R15 落盘） |
+| 84 | `app/src/fixtures/practice-cases.json` | DS | P3 | 否 | 是（本步已创建） |
+| 85 | `docs/CR/CR-0007-offline-practice.md` | DS | P3 | 否 | 是（本步已创建） |
+| 86 | `docs/offline/quickstart.md` | DS | P3 | 否 | 是（本步已创建） |
+| 87 | `docs/materials/feature-roadmap.md` | DS | P3 | 否 | 是（本步已创建） |
+| 88 | `scripts/offline/launcher.py` | CODEX | P3 | 否 | 否（待 R16 落盘） |
+| 89 | `scripts/offline/build_offline.ps1` | CODEX | P3 | 否 | 否（待 R16 落盘） |
+| 90 | `app/src/pages/practice-page.vue` | CODEX | P3 | 否 | 否（待 R16 落盘） |
+| 91 | `docs/reviews/codex/r16-offline-report.md` | CODEX | P3 | 否 | 否（待 R16 落盘） |
 
 生成物说明：`app/android/**` 由 Capacitor 生成，整体归 CODEX，不逐文件纳入本表；`app/package-lock.json` 由 npm 生成，归 CODEX；运行时 SQLite 文件不入库（具体位置与忽略规则待 CODEX 会签）。
 
