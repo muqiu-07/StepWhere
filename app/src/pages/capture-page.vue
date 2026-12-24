@@ -135,6 +135,9 @@ onMounted(loadCases)
   <section class="card">
     <p class="eyebrow">第 1 步 · 采集</p>
     <h2>选择题目并输入推导</h2>
+    <p class="practice-entry-link">
+      <router-link to="/practice">离线演练</router-link>
+    </p>
 
     <p v-if="loading" class="muted">正在加载题目…</p>
 

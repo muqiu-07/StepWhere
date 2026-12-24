@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from server import storage
 from server.routes import router
@@ -45,6 +47,17 @@ def create_app() -> FastAPI:
 
     storage.init_db()
     storage.seed_cases()
+    storage.seed_practice_cases()
+
+    static_dir = os.environ.get("STEPWHERE_STATIC_DIR", "").strip()
+    if static_dir:
+        static_path = Path(static_dir).expanduser()
+        if static_path.is_dir():
+            application.mount(
+                "/",
+                StaticFiles(directory=str(static_path), html=True),
+                name="stepwhere-static",
+            )
     return application
 
 

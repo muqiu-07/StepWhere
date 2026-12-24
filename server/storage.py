@@ -32,6 +32,9 @@ from server.schemas import (
 
 LOGGER = logging.getLogger(__name__)
 REPO_ROOT = Path(__file__).resolve().parents[1]
+PRACTICE_CASE_IDS = {f"case_{number}" for number in range(901, 911)}
+PRACTICE_TOPIC_VALUES = {"limit", "derivative", "integral", "series"}
+PRACTICE_NOTICE = "离线演练示例：非评测夹具，练习记录仅存本机，不计入评测。"
 
 
 def new_attempt_id() -> str:
@@ -204,6 +207,163 @@ def init_db() -> None:
                 ON mistake_patterns(learner_id, last_seen_at);
             """
         )
+
+
+def _practice_record_from_item(
+    item: object, created_at: str
+) -> tuple[Case, list[Step]]:
+    expected_keys = {
+        "case_id",
+        "topic",
+        "title",
+        "stem",
+        "sample_input",
+        "reference_steps",
+    }
+    if not isinstance(item, dict):
+        raise ValueError("practice case must be an object")
+    if set(item) != expected_keys:
+        raise ValueError("practice case keys must match the CR-0007 contract")
+
+    case_id = item["case_id"]
+    if not isinstance(case_id, str) or case_id not in PRACTICE_CASE_IDS:
+        raise ValueError("case_id must be case_901 through case_910")
+    topic = item["topic"]
+    if not isinstance(topic, str) or topic not in PRACTICE_TOPIC_VALUES:
+        raise ValueError("topic must be limit, derivative, integral, or series")
+    for field in ("title", "stem", "sample_input"):
+        if not isinstance(item[field], str) or not item[field].strip():
+            raise ValueError(f"{field} must be a non-empty string")
+
+    raw_steps = item["reference_steps"]
+    if not isinstance(raw_steps, list) or not raw_steps:
+        raise ValueError("reference_steps must be a non-empty list")
+    if any(not isinstance(step, str) or not step.strip() for step in raw_steps):
+        raise ValueError("reference_steps items must be non-empty strings")
+
+    number = int(case_id.removeprefix("case_"))
+    step_ids = [
+        f"step_ref_{number}_{seq}" for seq in range(1, len(raw_steps) + 1)
+    ]
+    case = Case(
+        case_id=case_id,
+        title=item["title"],
+        subject="calculus",
+        stem=item["stem"],
+        case_type="main",
+        variant_of_case_id=None,
+        reference_step_ids=step_ids,
+        difficulty="medium",
+        tags=["practice", topic],
+        source="seed",
+        created_at=created_at,
+        active=True,
+    )
+    steps = [
+        Step(
+            step_id=step_ids[index - 1],
+            case_id=case_id,
+            attempt_id=None,
+            owner_type="reference",
+            seq=index,
+            content=content,
+            latex=None,
+            source="reference",
+            ocr_confidence=None,
+            status="active",
+            created_at=created_at,
+        )
+        for index, content in enumerate(raw_steps, start=1)
+    ]
+    return case, steps
+
+
+def seed_practice_cases(file_path: str | Path | None = None) -> int:
+    """Seed practice cases only when ``STEPWHERE_PRACTICE_FILE`` is explicit.
+
+    The file is validated against the CR-0007 shape before any database write.
+    Invalid top-level files and invalid individual cases are logged and skipped.
+    Existing ``case_901``–``case_910`` rows are never updated or overwritten.
+    """
+
+    configured = (
+        str(file_path)
+        if file_path is not None
+        else os.environ.get("STEPWHERE_PRACTICE_FILE", "").strip()
+    )
+    if not configured:
+        return 0
+
+    practice_path = Path(configured).expanduser()
+    if not practice_path.is_file():
+        LOGGER.warning("Practice file is missing: %s", practice_path)
+        return 0
+    try:
+        payload = json.loads(practice_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        LOGGER.warning("Skipping invalid practice file %s: %s", practice_path, exc)
+        return 0
+
+    if (
+        not isinstance(payload, dict)
+        or set(payload) != {"notice", "cases"}
+        or payload["notice"] != PRACTICE_NOTICE
+        or not isinstance(payload["cases"], list)
+    ):
+        LOGGER.warning("Skipping invalid practice file shape: %s", practice_path)
+        return 0
+
+    created_at = now_iso()
+    prepared: list[tuple[Case, list[Step]]] = []
+    seen_ids: set[str] = set()
+    for item in payload["cases"]:
+        case_id = item.get("case_id") if isinstance(item, dict) else None
+        try:
+            case, steps = _practice_record_from_item(item, created_at)
+            if case.case_id in seen_ids:
+                raise ValueError("duplicate practice case_id")
+        except (ValidationError, ValueError, TypeError) as exc:
+            LOGGER.warning(
+                "Skipping invalid practice case %s: %s", case_id or "<unknown>", exc
+            )
+            continue
+        seen_ids.add(case.case_id)
+        prepared.append((case, steps))
+
+    loaded = 0
+    with _connect() as connection:
+        for case, steps in prepared:
+            existing = connection.execute(
+                "SELECT 1 FROM cases WHERE case_id = ?", (case.case_id,)
+            ).fetchone()
+            if existing is not None:
+                continue
+            connection.execute(
+                """
+                INSERT INTO cases (
+                    case_id, title, subject, stem, case_type, variant_of_case_id,
+                    reference_step_ids, difficulty, tags, source, created_at, active
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    case.case_id,
+                    case.title,
+                    case.subject,
+                    case.stem,
+                    case.case_type,
+                    case.variant_of_case_id,
+                    json.dumps(case.reference_step_ids, ensure_ascii=False),
+                    case.difficulty,
+                    json.dumps(case.tags, ensure_ascii=False),
+                    case.source,
+                    case.created_at,
+                    int(case.active),
+                ),
+            )
+            for step in steps:
+                _insert_step(connection, step)
+            loaded += 1
+    return loaded
 
 
 def seed_cases() -> int:

@@ -4,6 +4,7 @@ import ReviewPage from './pages/review-page.vue'
 import DiagnosePage from './pages/diagnose-page.vue'
 import RetryPage from './pages/retry-page.vue'
 import LogPage from './pages/log-page.vue'
+import PracticePage from './pages/practice-page.vue'
 
 const router = createRouter({
   history: createWebHashHistory(),
@@ -14,6 +15,7 @@ const router = createRouter({
     { path: '/diagnose', component: DiagnosePage },
     { path: '/retry', component: RetryPage },
     { path: '/log', component: LogPage },
+    { path: '/practice', component: PracticePage },
   ],
 })
 

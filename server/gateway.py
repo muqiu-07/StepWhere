@@ -23,6 +23,7 @@ from typing import Any
 
 DEFAULT_BASE_URL = "https://api.deepseek.com"
 DEFAULT_MODEL = "deepseek-chat"
+DEFAULT_MODEL_MODE = "auto"
 TIMEOUT_SECONDS = 20
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
 PROMPT_NAMES = ("align", "localize", "hint", "verify")
@@ -35,7 +36,22 @@ _STATS_LOCK = threading.Lock()
 _STATS: dict[str, dict[str, Any]] = {}
 
 
+def model_mode() -> str:
+    """Return the configured model mode, falling back to ``auto``."""
+
+    configured = os.environ.get("STEPWHERE_MODEL_MODE", "").strip().lower()
+    return configured if configured in {"off", "auto", "on"} else DEFAULT_MODEL_MODE
+
+
 def model_enabled() -> bool:
+    """Return whether model calls are permitted in the current process.
+
+    ``off`` returns before reading any API key. ``auto`` and ``on`` both still
+    require a non-empty key, so ``on`` cannot bypass the existing key check.
+    """
+
+    if model_mode() == "off":
+        return False
     return bool(os.environ.get("DEEPSEEK_API_KEY", "").strip())
 
 
@@ -136,6 +152,8 @@ def _parse_model_content(content: str) -> tuple[dict[str, Any] | None, str | Non
 
 
 def _complete(prompt_name: str, user_payload: dict[str, Any]) -> dict[str, Any] | None:
+    if not model_enabled():
+        return None
     key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
     if not key:
         return None

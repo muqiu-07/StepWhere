@@ -100,7 +100,11 @@ async function request(path, options = {}) {
     if (Array.isArray(detail)) {
       detail = detail.map((item) => item.msg || JSON.stringify(item)).join('；')
     }
-    throw new Error(detail || payload || `请求失败（HTTP ${response.status}）`)
+    const requestError = new Error(
+      detail || payload || `请求失败（HTTP ${response.status}）`,
+    )
+    requestError.status = response.status
+    throw requestError
   }
   return payload
 }

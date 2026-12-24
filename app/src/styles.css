@@ -309,6 +309,19 @@ button.danger {
   margin: 0.75rem 0;
 }
 
+.practice-entry-link {
+  margin: 0.45rem 0 0;
+}
+
+.practice-entry-link a,
+.practice-demo-entry a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #245c4a;
+  font-weight: 700;
+}
+
 .field {
   display: grid;
   gap: 0.4rem;
@@ -543,6 +556,215 @@ textarea {
 .concept-close {
   min-height: 44px;
   flex: 0 0 auto;
+}
+
+.practice-page {
+  min-width: 0;
+}
+
+.practice-page button {
+  min-height: 44px;
+  max-width: 100%;
+}
+
+.practice-overview-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.practice-overview-heading > div:first-child {
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.practice-privacy {
+  margin: 0.65rem 0 0;
+  color: #345247;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.practice-ring {
+  --practice-progress: 0;
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  flex: 0 0 auto;
+  color: #203c33;
+  background: conic-gradient(
+    #245c4a calc(var(--practice-progress) * 1%),
+    #dfe6e1 0
+  );
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 9px #fffdf8;
+  font-size: 0.9rem;
+}
+
+.practice-stats,
+.practice-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.practice-case-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(142px, 1fr));
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.practice-case-button {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+  padding: 0.75rem;
+  color: #1b2430;
+  text-align: left;
+  background: #f2f0e8;
+  border: 1px solid #d5d0c4;
+  overflow-wrap: anywhere;
+}
+
+.practice-case-button:hover:not(:disabled) {
+  color: #1b2430;
+  background: #e8eee9;
+}
+
+.practice-case-button.active {
+  color: #fff;
+  background: #245c4a;
+  border-color: #245c4a;
+}
+
+.practice-case-button span,
+.practice-case-button small {
+  line-height: 1.35;
+}
+
+.practice-case-button small {
+  opacity: 0.8;
+}
+
+.practice-overview-actions {
+  margin-top: 0.85rem;
+}
+
+.practice-question h2,
+.practice-question h3,
+.practice-question p,
+.practice-summary h2,
+.practice-summary p {
+  overflow-wrap: anywhere;
+}
+
+.practice-guess {
+  margin: 1rem 0;
+  padding: 0.85rem;
+  background: #f1eee5;
+  border-radius: 12px;
+}
+
+.practice-guess h3 {
+  margin-bottom: 0.55rem;
+}
+
+.practice-guess-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.practice-guess-chips button {
+  min-width: 44px;
+}
+
+.practice-guess-chips button.active {
+  color: #fff;
+  background: #245c4a;
+}
+
+.practice-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.practice-verdict {
+  margin: 1rem 0 0;
+  color: #245c4a;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.practice-evidence,
+.practice-retry-result,
+.practice-locked,
+.practice-reference-revealed {
+  margin: 1rem 0;
+  padding: 0.85rem;
+  background: #f1eee5;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.practice-retry-result.result-correct {
+  background: #dce9e1;
+}
+
+.practice-retry-result.result-incorrect {
+  background: #f6e1dc;
+}
+
+.practice-locked .step-list {
+  margin-top: 0.65rem;
+}
+
+.practice-foreign-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0.85rem 0;
+  cursor: pointer;
+}
+
+.practice-foreign-toggle input {
+  width: auto;
+  min-height: auto;
+  margin-top: 0.25rem;
+}
+
+.practice-reference {
+  margin: 0.85rem 0;
+  padding: 0.75rem;
+  background: #f5f3ec;
+  border: 1px solid #d5cfc0;
+  border-radius: 12px;
+}
+
+.practice-reference > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: #29413a;
+  font-weight: 700;
+}
+
+.practice-assessment {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid #ded9cd;
+}
+
+.practice-summary .pattern-heading .actions {
+  margin-top: 0;
 }
 
 .metric-grid {

@@ -4,7 +4,7 @@
 
 StepWhere 是一个面向高等数学推导的**步骤级首错诊断 + 最小提示**学习工具：把学生的推导切成有序步骤，校对后与参考解对齐，定位第一个不成立的步骤 `k`，只给第 `k` 步的一条最小提示（不泄题、不给完整解答），学生重写后再验证是否修正，并把失误模式沉淀为变式题与匿名失误统计。
 
-- **Android 端**：Capacitor 封装，release 签名 APK（v1.1.0）
+- **Android 端**：Capacitor 封装，release 签名 APK（v1.2.0）
 - **Web 端**：Vue 3 + Vite
 - **服务端**：FastAPI + SQLite；规则引擎（离线可解释、可降级）+ 可选 DeepSeek 模型路径（严格 JSON 校验，失败自动回退本地）
 
@@ -36,6 +36,14 @@ npm.cmd run dev            # http://127.0.0.1:5173
 - 有 `DEEPSEEK_API_KEY` 环境变量时，诊断优先走 `deepseek-chat`（temperature 0、20s 超时、失败重试 1 次后回退本地）；没有 key 时走本地规则引擎。
 - 离线评测：`.venv/Scripts/python.exe eval/harness/run.py`（local）；`--mode model` 需要 key。
 - 手机端：安装 `StepWhere-release.apk`，无后端时自动进入只读演示模式；需要完整诊断时在「服务器地址」填入同一 Wi-Fi 下电脑的 `http://<电脑IP>:8000`（演示用明文 HTTP，正式部署应改 HTTPS）。
+
+## 离线演练
+
+- 面向无外网、无 Python/Node、无模型 key 的 Windows，可解压 `StepWhere-Offline-win64.zip` 后双击 `StepWhere-Offline.exe`。启动器只监听本机，默认用本地规则与 `case_901`–`case_910` 十道演练题，数据库放在 `%LOCALAPPDATA%\StepWhere-Offline\`。
+- 浏览器自动打开 `http://127.0.0.1:<端口>/#/practice`；也可在页面的“离线演练”入口直接进入。端口默认 8000，占用时顺延到 8020。
+- 同一 Wi-Fi/热点体验手机浏览器时运行 `start-offline-lan.bat`；它会监听局域网并打印访问地址。离线演练不读取模型 key，不联网请求模型；只有源码启动并显式传 `--with-model` 且进程本身已有 key 时才保留模型入口。
+- 演练进度只保存在当前浏览器 `localStorage`，作答只写入本机演练库；不进入 n=20、模型报告或任何评测证据。题库没有 `gold`，结果只作本地练习，参考步骤为准。
+- 边界：朋友机器、手机局域网真机和离线 APK 仍需人工复测；正式在线演示继续使用 APK。图片仍只做本机对照预览，不做 OCR。
 
 ## 自建题
 

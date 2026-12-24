@@ -131,6 +131,13 @@ onBeforeUnmount(() => {
             <h3>学生步骤链</h3>
             <StepChain :steps="demoCase.student_steps" />
           </div>
+          <div class="card practice-demo-entry">
+            <h3>离线演练</h3>
+            <p class="muted">
+              连续练习 10 道演练题需要后端加载演练题库；请使用离线启动器。
+            </p>
+            <a href="#/practice">进入离线演练</a>
+          </div>
         </template>
 
         <div v-else-if="activePath === '/review'" class="card">
@@ -173,6 +180,14 @@ onBeforeUnmount(() => {
           <p class="eyebrow">只读示例 · 演示模式</p>
           <h2>日志</h2>
           <p class="muted">演示模式不产生作答记录，不写入数据库</p>
+        </div>
+
+        <div v-else-if="activePath === '/practice'" class="card">
+          <p class="eyebrow">只读示例 · 演示模式</p>
+          <h2>离线演练</h2>
+          <p class="notice">
+            当前后端不可用，无法开始演练。请使用 StepWhere-Offline.exe 或离线启动器启动本机演练服务。
+          </p>
         </div>
       </section>
 
