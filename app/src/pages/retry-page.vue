@@ -37,6 +37,11 @@ const canSubmit = computed(
     editableSteps.value.length > 0 &&
     editableSteps.value.every((step) => String(step.content || '').trim()),
 )
+const currentStepText = computed(
+  () =>
+    editableSteps.value.find((step) => Number(step.seq) === k.value)?.content ||
+    '',
+)
 
 function splitAtFirstError(values, errorK) {
   if (!Number.isInteger(errorK) || errorK < 1 || errorK > values.length) {
@@ -167,7 +172,11 @@ onMounted(loadAttempt)
       <p v-if="error" class="error" role="alert">{{ error }}</p>
     </div>
 
-    <HintCard v-if="hint" :hint="hint" />
+    <HintCard
+      v-if="firstError && hint"
+      :hint="hint"
+      :step-text="currentStepText"
+    />
 
     <div v-if="!loading && lockedSteps.length" class="card">
       <span class="badge">已锁定</span>

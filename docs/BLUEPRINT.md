@@ -3,11 +3,11 @@
 | 项目 | 内容 |
 |---|---|
 | 版本 | v1.0 |
-| 状态 | 已冻结（2026-12-21）；CR-0005 窄同步 |
+| 状态 | 已冻结（2026-12-21）；CR-0006 窄同步 |
 | 写入者 | DS |
 | 会签 | CODEX（已会签：`docs/reviews/codex/feasibility.md`） |
 | 依赖 | `docs/COLLAB.md` v1.0、`docs/contracts/data_model.md` v1.0 |
-| 最后更新 | 2026-12-22 |
+| 最后更新 | 2026-12-24 |
 
 > 本文件是计划，不是完成声明。除文件清单标为“本步已创建”的文档外，代码、评测数据、Android 构建、模型接入和指标仍按各自证据范围判断。**模型路径状态**：2026-12-22 已用 `deepseek-chat` 在自建 n=20 工程集单次真实运行（split 20/20、k 13/13、类型 11/13、误报 0/7；见 `eval/reports/p0-model-local.md`）；仅单次、非盲测/留出集、无重复稳定性，fallback 真跑未触发（仅离线 mock），hint/verify 质量、4.4/4.5 与真实用户效果仍未验证。文件归属以 `docs/COLLAB.md` 为准；冲突时以 COLLAB 为准并记入 DS 审查。
 
@@ -69,6 +69,10 @@ StepWhere 要让学习者完成一条可追溯的学习闭环：
 `server/routes.py` 做用例编排与降级，`server/storage.py` 管理 SQLite（运行时库不提交），`server/schemas.py` 对齐数据契约，`server/gateway.py` 封装模型/OCR。二维码、账号、登录、同步不在本阶段。
 
 **R11 网络与签名支撑（状态：v1.0.10 已真机通过（2026-12-22，release 包，本地规则路径；手机在线模型路径/在线图片入口终测未测），`7c8cdd7`，tag `r11`）**：后端地址可配置（设置面板存 localStorage，留空=同源）；服务端 CORS 由 `STEPWHERE_CORS_ORIGINS` 控制（`*` 时放开）；Android 明文 HTTP 与混合内容仅局域网演示用途（`server.cleartext`/`android.allowMixedContent`、`network_security_config`），不作生产或公网方案。release 签名读取 `keystore.properties`（缺失则回退 debug 签名），签名证书 `CN=StepWhere`（SHA-256 `9c5eb8df…5791`），密钥材料不提交。headless 模拟跨源与真机局域网在线均已通过；“恢复默认”可回演示。`^` 上标仅显示层渲染（v1.0.11 起，用户真机确认；v1.0.12 独立复验修连续指数链与在线面板滚动，并经真机复测正常），存储与引擎输入不变。
+
+**自建订正题（CR-0006，预批准；待 CODEX 实现与验收）**：学生在已有答案或参考解的前提下，提供题干与 1–30 条有序参考步骤，即可进入现有诊断链；复用 `Case`/`Step`，`source=user_input`、`case_type=main`，仅存本机运行库，不进入 `eval/cases` 或 n=20 指标，不做 OCR、不生成答案。本地规则只做字面/数值对齐，不保证效果；建议在线模型模式，但模型路径效果尚未验证。
+
+**概念小卡（CR-0006，预批准；待 CODEX 实现与验收）**：`app/src/fixtures/glossary.json` 只提供术语解释（定义、适用条件、最小反例/自查例）。提示卡在现有 `Hint` 下方按 `hint_text` 与第 k 步学生步骤原文匹配 `term`/`aliases`，最多展示 4 张；只展示，不改 `Hint.hint_text` 或 `Hint` 契约，不新增业务对象/字段，不进行自由对话，不提供本题答案。
 
 ## 3. 七步链路
 
@@ -240,6 +244,10 @@ StepWhere 要让学习者完成一条可追溯的学习闭环：
 | 77 | `eval/reports/p1-baseline-local.md` | DS | P1 | 否 | 否 |
 | 78 | `eval/reports/hint-rubric.md` | DS | P2 | 否 | 是 |
 | 79 | `docs/reviews/ds/p2a-countersign.md` | DS | P2 | 否 | 是 |
+| 80 | `app/src/fixtures/glossary.json` | DS | P3 | 否 | 是（本步已创建） |
+| 81 | `docs/CR/CR-0006-custom-case-glossary.md` | DS | P3 | 否 | 是（本步已创建） |
+| 82 | `docs/materials/custom-case-and-glossary.md` | DS | P3 | 否 | 是（本步已创建） |
+| 83 | `docs/reviews/codex/r15-custom-case-glossary-report.md` | CODEX | P3 | 否 | 否（待 R15 落盘） |
 
 生成物说明：`app/android/**` 由 Capacitor 生成，整体归 CODEX，不逐文件纳入本表；`app/package-lock.json` 由 npm 生成，归 CODEX；运行时 SQLite 文件不入库（具体位置与忽略规则待 CODEX 会签）。
 

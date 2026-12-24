@@ -36,6 +36,7 @@
 /docs/CR/CR-0002-amend-blueprint.md @ds
 /docs/CR/CR-0004-p2-a-scope.md @ds
 /docs/CR/CR-0005-variant-noerror-closure.md @ds
+/docs/CR/CR-0006-custom-case-glossary.md @ds
 # 后续格式（由 CODEX 在对应 CR 创建时追加，二选一）：
 # /docs/CR/CR-NNNN-<slug>.md @ds
 # /docs/CR/CR-NNNN-<slug>.md @codex

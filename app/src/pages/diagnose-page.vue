@@ -15,6 +15,12 @@ const error = ref('')
 const status = computed(() => state.value?.diagnosis_status || '')
 const firstError = computed(() => state.value?.first_error || null)
 const hint = computed(() => state.value?.hint || null)
+const stepText = computed(() => {
+  const k = firstError.value?.k
+  return (
+    state.value?.steps?.find((step) => step.seq === k)?.content || ''
+  )
+})
 
 async function loadAndDiagnose() {
   if (!attemptId) {
@@ -95,7 +101,7 @@ onMounted(loadAndDiagnose)
         </router-link>
       </div>
 
-      <HintCard v-if="hint" :hint="hint" />
+      <HintCard v-if="firstError && hint" :hint="hint" :step-text="stepText" />
     </template>
   </section>
 </template>

@@ -62,6 +62,10 @@ function navigate(path, event) {
 const activePath = computed(() => route.path)
 const isDisabled = (path) =>
   !demoState.demoMode && protectedPaths.has(path) && !hasAttempt.value
+const demoHintStepText = computed(() => {
+  const k = demoCase.first_error?.k || demoCase.hint?.k
+  return demoCase.student_steps?.find((step) => step.seq === k)?.content || ''
+})
 
 onMounted(() => {
   syncAttempt()
@@ -147,9 +151,12 @@ onBeforeUnmount(() => {
             </template>
             <p v-else class="muted">演示模式：本示例没有首错。</p>
           </div>
-          <div v-if="demoCase.hint" class="demo-hint">
+          <div v-if="demoCase.first_error && demoCase.hint" class="demo-hint">
             <p class="eyebrow">只读示例 · 演示模式</p>
-            <HintCard :hint="demoCase.hint" />
+            <HintCard
+              :hint="demoCase.hint"
+              :step-text="demoHintStepText"
+            />
           </div>
         </template>
 

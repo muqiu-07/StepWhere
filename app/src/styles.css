@@ -271,6 +271,44 @@ button.danger {
   gap: 0.8rem;
 }
 
+.custom-case-panel {
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+  background: #f5f3ec;
+  border: 1px solid #d5cfc0;
+  border-radius: 12px;
+}
+
+.custom-case-panel > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: #29413a;
+  font-weight: 700;
+}
+
+.custom-case-form {
+  margin-top: 0.75rem;
+}
+
+.custom-case-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+}
+
+.custom-case-help {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.custom-case-notice,
+.custom-case-warning {
+  max-width: none;
+  margin: 0.75rem 0;
+}
+
 .field {
   display: grid;
   gap: 0.4rem;
@@ -430,6 +468,81 @@ textarea {
   background: #dce9e1;
   border-radius: 999px;
   font-size: 0.85rem;
+}
+
+.concept-panel {
+  margin: -0.25rem 0 1rem;
+  padding: 0.85rem 1rem;
+  min-width: 0;
+  background: #eef4f0;
+  border: 1px solid #cddbd3;
+  border-radius: 12px;
+}
+
+.concept-notice {
+  margin: 0 0 0.55rem;
+  color: #52625d;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.concept-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.concept-chip {
+  max-width: 100%;
+  min-height: 36px;
+  padding: 0.4rem 0.7rem;
+  color: #29413a;
+  background: #dbe9e2;
+  border: 1px solid #b9cfc4;
+  border-radius: 999px;
+  overflow-wrap: anywhere;
+}
+
+.concept-chip:hover:not(:disabled),
+.concept-chip.active {
+  color: #fff;
+  background: #356654;
+}
+
+.concept-detail {
+  margin-top: 0.7rem;
+  padding: 0.8rem;
+  min-width: 0;
+  background: #fffdf8;
+  border: 1px solid #ced9d3;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.concept-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.concept-heading h4 {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.concept-detail p {
+  margin: 0.55rem 0 0;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.concept-close {
+  min-height: 44px;
+  flex: 0 0 auto;
 }
 
 .metric-grid {

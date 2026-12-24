@@ -26,6 +26,7 @@ from server.schemas import (
     Hint,
     MistakePattern,
     Step,
+    now_iso,
 )
 
 
@@ -374,6 +375,98 @@ def get_case(case_id: str) -> tuple[Case, list[Step]] | None:
             (case_id,),
         ).fetchall()
     return _case_from_row(case_row), [_step_from_row(row) for row in step_rows]
+
+
+def create_custom_case(
+    stem: str,
+    reference_steps: list[str],
+    *,
+    title: str | None = None,
+    subject: str = "other",
+    difficulty: str = "medium",
+    tags: list[str] | None = None,
+) -> tuple[Case, list[Step]]:
+    """Create a user-supplied case and its reference steps atomically.
+
+    Custom case IDs start at ``case_1001`` and use the smallest unused number.
+    The ID selection and both inserts run under one ``BEGIN IMMEDIATE``
+    transaction so concurrent requests cannot reuse an ID.
+    """
+
+    with _connect() as connection:
+        connection.execute("BEGIN IMMEDIATE")
+        rows = connection.execute(
+            "SELECT case_id FROM cases WHERE case_id LIKE 'case_%'"
+        ).fetchall()
+        existing_ids = {row["case_id"] for row in rows}
+        number = 1001
+        while f"case_{number}" in existing_ids:
+            number += 1
+
+        case_id = f"case_{number}"
+        created_at = now_iso()
+        cleaned_tags = list(tags or [])
+
+        reference_step_ids = [
+            f"step_ref_{number}_{seq}"
+            for seq in range(1, len(reference_steps) + 1)
+        ]
+        case = Case(
+            case_id=case_id,
+            title=title if title is not None else "自建题",
+            subject=subject,
+            stem=stem,
+            case_type="main",
+            variant_of_case_id=None,
+            reference_step_ids=reference_step_ids,
+            difficulty=difficulty,
+            tags=cleaned_tags,
+            source="user_input",
+            created_at=created_at,
+            active=True,
+        )
+        steps = [
+            Step(
+                step_id=reference_step_ids[index - 1],
+                case_id=case_id,
+                attempt_id=None,
+                owner_type="reference",
+                seq=index,
+                content=content,
+                latex=None,
+                source="reference",
+                ocr_confidence=None,
+                status="active",
+                created_at=created_at,
+            )
+            for index, content in enumerate(reference_steps, start=1)
+        ]
+
+        connection.execute(
+            """
+            INSERT INTO cases (
+                case_id, title, subject, stem, case_type, variant_of_case_id,
+                reference_step_ids, difficulty, tags, source, created_at, active
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                case.case_id,
+                case.title,
+                case.subject,
+                case.stem,
+                case.case_type,
+                case.variant_of_case_id,
+                json.dumps(case.reference_step_ids, ensure_ascii=False),
+                case.difficulty,
+                json.dumps(case.tags, ensure_ascii=False),
+                case.source,
+                case.created_at,
+                int(case.active),
+            ),
+        )
+        for step in steps:
+            _insert_step(connection, step)
+    return case, steps
 
 
 def get_reference_steps(case_id: str) -> list[Step]:

@@ -223,3 +223,64 @@ class AttemptCreateRequest(ContractModel):
 
 class StepsRequest(ContractModel):
     steps: list[StepInput]
+
+
+class CaseCreateRequest(ContractModel):
+    stem: str
+    reference_steps: list[str] = Field(min_length=1, max_length=30)
+    title: str | None = None
+    subject: Literal[
+        "calculus", "linear_algebra", "probability", "other"
+    ] = "other"
+    difficulty: Literal["easy", "medium", "hard"] = "medium"
+    tags: list[str] | None = None
+
+    @field_validator("stem")
+    @classmethod
+    def clean_stem(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("题干不能为空")
+        if len(cleaned) > 4000:
+            raise ValueError("题干不能超过 4000 个字符")
+        return cleaned
+
+    @field_validator("reference_steps")
+    @classmethod
+    def clean_reference_steps(cls, value: list[str]) -> list[str]:
+        cleaned: list[str] = []
+        for index, step in enumerate(value, start=1):
+            content = step.strip()
+            if not content:
+                raise ValueError(f"参考步骤第 {index} 行为空")
+            if len(content) > 2000:
+                raise ValueError(f"参考步骤第 {index} 行超过 2000 个字符")
+            cleaned.append(content)
+        return cleaned
+
+    @field_validator("title")
+    @classmethod
+    def clean_title(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("标题不能为空")
+        if len(cleaned) > 120:
+            raise ValueError("标题不能超过 120 个字符")
+        return cleaned
+
+    @field_validator("tags")
+    @classmethod
+    def clean_tags(cls, value: list[str] | None) -> list[str] | None:
+        if value is None:
+            return []
+        cleaned = [tag.strip() for tag in value]
+        for tag in cleaned:
+            if not tag:
+                raise ValueError("标签不能为空")
+            if len(tag) > 40:
+                raise ValueError("单个标签不能超过 40 个字符")
+        if len(cleaned) != len(set(cleaned)):
+            raise ValueError("标签不能重复")
+        return cleaned

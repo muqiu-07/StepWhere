@@ -15,6 +15,7 @@ from server.engine.verify import verify_rewrite
 from server.schemas import (
     Attempt,
     AttemptCreateRequest,
+    CaseCreateRequest,
     FirstError,
     Hint,
     Step,
@@ -110,6 +111,19 @@ def api_health() -> dict[str, bool]:
 @router.get("/api/cases")
 def list_cases() -> list[dict[str, object]]:
     return storage.list_case_summaries()
+
+
+@router.post("/api/cases", status_code=201)
+def create_case(payload: CaseCreateRequest) -> dict[str, object]:
+    case, reference_steps = storage.create_custom_case(
+        payload.stem,
+        payload.reference_steps,
+        title=payload.title,
+        subject=payload.subject,
+        difficulty=payload.difficulty,
+        tags=payload.tags,
+    )
+    return {"case": case, "reference_steps": reference_steps}
 
 
 @router.get("/api/cases/{case_id}")

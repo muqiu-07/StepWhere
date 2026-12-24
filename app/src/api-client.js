@@ -113,6 +113,13 @@ export function getCase(caseId) {
   return request(`/api/cases/${encodeURIComponent(caseId)}`)
 }
 
+export function createCustomCase(payload) {
+  return request('/api/cases', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+}
+
 export function createAttempt(rawInput, caseId) {
   return request('/api/attempts', {
     method: 'POST',
