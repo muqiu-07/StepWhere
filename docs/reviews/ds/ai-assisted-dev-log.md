@@ -1,6 +1,6 @@
 # 《AI 辅助编程交互记录文档》整理底稿
 
-> 文档状态：整理底稿，供后续定稿使用；不是完整对话导出。内容来自仓库文档、Git 历史、实跑报告与工作提示的摘录/压缩；不贴全文对话、不写密钥、不写姓名或机构信息。事实到 R11 验收时点：R11 代码与构建已提交 `7c8cdd7`（tag `r11`，含 release 包），真机局域网在线与 release 包真机安装尚未复测。
+> 文档状态：整理底稿，供后续定稿使用；不是完整对话导出。内容来自仓库文档、Git 历史、实跑报告与工作提示的摘录/压缩；不贴全文对话、不写密钥、不写姓名或机构信息。§1–§8 保留 R1–R11 的原记录；R12–R14 的逐轮摘要未在本页补写，§9–§11 追加 R15、R16、R17 记录。R17 为文档阶段（CODEX 实现与验收尚待进行），事实时点为 2026-12-26。
 
 ## 1. 项目与目的
 
@@ -137,3 +137,29 @@ gradle.bat assembleDebug --no-daemon --console=plain
 
 5. **范围与未验证事项（避免把 AI 计划当结果）**
    OCR/VLM 未接入；拍照/相册目前仅本机对照预览，不上传、不识别、不持久化、不参与诊断。4.4 只有定性操作手册，尚无执行结果；4.5 未测；hint 质量/不泄题、verify 判定准确率未评。模型报告只有 n=20、单次、自建工程集的证据，非盲测/留出、无跨模型/重复稳定性。R11 的 v1.0.10 已构建（release 包 `CN=StepWhere` 签名，headless 跨源通过），但手机局域网在线真机与 release 包真机安装仍未复测；在这些条件闭环前，不写“真机在线已通过”。
+
+## 9. R15 补记：自建订正题与概念小卡（v1.1.0）
+
+- **落点与提交**：`v1.1.0` / `versionCode 13`；提交 `5a3064a`（2026-12-24，tag `r13`）。DS 落 CR-0006、静态术语表 `app/src/fixtures/glossary.json`（20 个术语）与 `docs/materials/custom-case-and-glossary.md`；CODEX 报告见 `docs/reviews/codex/r15-custom-case-glossary-report.md`。
+- **AI 做了什么**：DS 写 CR-0006 与材料；CODEX 实现 `POST /api/cases`（Pydantic 校验、`case_1001+` 原子分配）、采集页自建题表单、概念卡只读展示（按 `hint_text` 与第 k 步学生原文匹配 `term`/`aliases`，最多 4 张）、相关样式/回归/构建与报告；对应产物由提交 `5a3064a` 合入。模型没有代替负责人决定范围。
+- **人审了什么**：CR-0006 标注为负责人预批准的 R15 执行范围，并限定 DS 只写内容资产；负责人保留方向、范围和最终责任。仓库没有 `docs/reviews/ds/r15-*.md` 独立 DS 会签文件，不能把 R15 写成已会签；可核对的是 CR 的预批准、R15 CODEX 报告与提交记录。
+- **怎么验证**：R15 报告记录 local harness 回归（切分 20/20、k 8/13、类型 8/8、误报 2/7）、临时 SQLite 上的自建题 API 主链、360px headless（自建题/概念卡/无横向溢出）、Web 构建、Capacitor 同步与 release APK 构建成功。它们是报告记录，不等于真人或效果验证。
+- **哪些没做**：自建题的模型路径质量与任意题效果未评；自建题和概念卡不计入 n=20；概念卡命中质量未评分；v1.1.0 APK 未真机复测；公网部署/离线 exe 未生成；OCR、题目编辑/删除、对话等未新增。R15 报告另列术语文件实际删除场景未在浏览器验证。
+
+## 10. R16 补记：离线演练包（v1.2.0）
+
+- **落点与提交**：`v1.2.0` / `versionCode 14`；实现提交 `0e9c2ae`（2026-12-24，tag `r14`），其后 `1f2c30d`（2026-12-26）为 R16 会签与 BLUEPRINT/计划书窄同步。报告 `docs/reviews/codex/r16-offline-report.md`，会签 `docs/reviews/ds/r16-countersign.md`。
+- **AI 做了什么**：DS 写 CR-0007、十题 `app/src/fixtures/practice-cases.json`（`case_901–910`，仅六键、无 gold）、`docs/offline/quickstart.md`、`docs/materials/feature-roadmap.md`；CODEX 实现 `STEPWHERE_MODEL_MODE=off|auto|on`、`STEPWHERE_STATIC_DIR` 同源托管、`STEPWHERE_PRACTICE_FILE` 幂等 seed、Windows 离线启动器/exe/打包脚本与 `/practice` 四步演练页，并出 R16 报告；DS 做 R16 会签及窄同步。R16 会签结论是**有条件通过（无阻塞；离线包为交付体验、不计证据）**。
+- **人审了什么**：CR-0007 标注负责人预批准 R16 范围；R17 任务书明确 R16 会签完成。可核对的人工决定是范围/边界与写入路径；R16 的 DS 会签和 CODEX 报告是代理审查，不当作真人用户验证；未记录负责人对朋友电脑、`--lan` 手机或 v1.2.0 APK 的真机复测。
+- **怎么验证**：R16 会签记录 DS 独立复跑 local（切分 20/20、k 8/13、类型 8/8、误报 2/7）、模型开关真值表（`off` 强制禁用、`on` 仍需 key、非法值回落 `auto`）、临时 SQLite seed 幂等（`seed1=10`、`seed2=0`）与产物 SHA-256 重算；CODEX 报告记录 Web/离线构建、headless、exe 冒烟与产物。数字仍是自建 n=20 工程集回归，不是 R16 新增效果证据。
+- **哪些没做**：朋友电脑解压双击、`--lan` 手机真机访问、v1.2.0 APK 真机、`--with-model` 真实 key、公网 HTTPS/域名/正式发布均未验证；Ctrl+C 自动注入与删演练库恢复未全面验证；离线练习只存本机、不计评测；R15 的自建题模型质量、hint 评分、verify、4.4/4.5 边界不变。
+
+## 11. R17 补记：公网部署与加固 + 八点材料包（文档阶段）
+
+- **落点**：本轮 DS 只创建/更新 `docs/CR/CR-0008-online-hardening.md`、`docs/materials/positioning.md`、`loop-and-architecture.md`、`differentiation.md`、`engineering-evidence.md`、`docs/demo/demo-script.md`、本记录及 BLUEPRINT/计划书的 CR-0008 窄同步行。CR-0008 状态为**已批准（预批准，R17 直接执行）**；CODEX 的 Docker/Compose/Caddy、限流、默认 API 地址、hint 样本导出和 R17 报告尚未落盘，不能写成已实现或验收通过。
+- **AI 做了什么**：DS 把负责人的 R17 任务书转成可执行范围与验收规格（多阶段镜像、Caddy 自动 HTTPS、不对外暴露 8000、IP 令牌桶与每日诊断上限、VITE 默认地址、`TestClient` 锁前 409 复现、非金标 hint 样本），写四份答辩材料，重写三分钟五拍演示稿并补充 R15/R16/R17 记录。AI 的输出仍需负责人确认；本轮没有“AI 自动完成实现”的事实。
+- **人审了什么**：负责人提供 R17 任务书并预批准 CR-0008 范围，限定 DS 可写路径、禁止修改代码/契约/冻结报告并保留人工责任；本轮文档落盘后尚待负责人/验收方复核与后续 CODEX 实现会签，不把预批准写成已验收。
+- **怎么验证**：DS 落笔前只读核对 `main @ 1f2c30d`、工作区 clean、`versionCode 14` / `v1.2.0`、`docs/materials` 与 `docs/demo` 存在、CR 到 CR-0007；实测 tag `r14` 指向父提交 `0e9c2ae`，HEAD 是其后的会签 docs 提交；统计四份材料的行数与计划书汉字数（见 CR-0008 §9）；复跑 local harness 退出码 0，切分 20/20、k 8/13、类型 8/8、误报 2/7，仅作既有回归复核。本轮未执行 Docker 构建、未改代码、未做 Git 写操作；Docker 命令在 DS 机器上不可用（只读探测为 not found）。本轮没有真实模型运行，也不新增评测数字。
+- **哪些没做**：Docker 构建、限流并发/每日上限/429 CORS 验证、`VITE_DEFAULT_API_BASE` 构建验证、hint 样本导出与 DS 评分、锁前 409 的 R17 TestClient 回执、公网 HTTPS/证书/4G 手机、真实 key 模型、真人小验证、hint 质量评分、verify 判定准确率、4.4/4.5 均待做或未测；R16 会签列出的离线未验证项保持原样。CR-0008 的部署件实现和验收仍需 CODEX/负责人完成。
+
+**R15–R17 共同声明**：这记录的是 AI 参与规格、实现、测试、文档与验收流程的事实，不是“AI 全自动完成项目”。负责人保留方向、范围、裁决与最终提交责任；AI 产物经 DS/CODEX 互审、会签/验收和仓库记录核对，未验证的事项不得由报告中的数字或构建成功推断为已验证。

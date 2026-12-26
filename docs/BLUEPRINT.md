@@ -3,11 +3,11 @@
 | 项目 | 内容 |
 |---|---|
 | 版本 | v1.0 |
-| 状态 | 已冻结（2026-12-21）；CR-0007 已落盘 |
+| 状态 | 已冻结（2026-12-21）；CR-0007 已落盘；CR-0008 已批准（预批准，实现待 R17 验收） |
 | 写入者 | DS |
 | 会签 | CODEX（已会签：`docs/reviews/codex/feasibility.md`） |
 | 依赖 | `docs/COLLAB.md` v1.0、`docs/contracts/data_model.md` v1.0 |
-| 最后更新 | 2026-12-24 |
+| 最后更新 | 2026-12-26 |
 
 > 本文件是计划，不是完成声明。除文件清单标为“本步已创建”的文档外，代码、评测数据、Android 构建、模型接入和指标仍按各自证据范围判断。**模型路径状态**：2026-12-22 已用 `deepseek-chat` 在自建 n=20 工程集单次真实运行（split 20/20、k 13/13、类型 11/13、误报 0/7；见 `eval/reports/p0-model-local.md`）；仅单次、非盲测/留出集、无重复稳定性，fallback 真跑未触发（仅离线 mock），hint/verify 质量、4.4/4.5 与真实用户效果仍未验证。文件归属以 `docs/COLLAB.md` 为准；冲突时以 COLLAB 为准并记入 DS 审查。
 
@@ -75,6 +75,8 @@ StepWhere 要让学习者完成一条可追溯的学习闭环：
 **概念小卡（CR-0006，已实现（v1.1.0））**：`app/src/fixtures/glossary.json` 只提供术语解释（定义、适用条件、最小反例/自查例）。提示卡在现有 `Hint` 下方按 `hint_text` 与第 k 步学生步骤原文匹配 `term`/`aliases`，最多展示 4 张；只展示，不改 `Hint.hint_text` 或 `Hint` 契约，不新增业务对象/字段，不进行自由对话，不提供本题答案。
 
 **离线演练包（CR-0007，已实现（v1.2.0，R16））**：在无外网、无域名、无 key 条件下用本地规则和本机演练库练习既有 10 题，后端同源托管前端并提供 /practice 四步；练习记录仅存本机、可在题库页清空，不写入 `eval/**`、不计入任何评测报告。正式演示仍用在线版。**离线演练包（v1.2.0）为交付体验，不构成猜想证据。**
+
+**公网部署与加固（CR-0008，已批准（预批准），实现待 R17 验收）**：Dockerfile / docker-compose.yml / Caddyfile 与 `scripts/deploy/README.md` 部署件、按来源 IP 限流与每日诊断上限、`VITE_DEFAULT_API_BASE` 默认地址和 hint 样本导出由 CODEX 按 CR-0008 实现；不改变七步主链、7 个对象、状态机、指标与冻结 Prompt，当前不写成已实现或公网通过。
 
 ## 3. 七步链路
 
@@ -258,6 +260,19 @@ StepWhere 要让学习者完成一条可追溯的学习闭环：
 | 89 | `scripts/offline/build_offline.ps1` | CODEX | P3 | 否 | 已落盘（R16，0e9c2ae） |
 | 90 | `app/src/pages/practice-page.vue` | CODEX | P3 | 否 | 已落盘（R16，0e9c2ae） |
 | 91 | `docs/reviews/codex/r16-offline-report.md` | CODEX | P3 | 否 | 已落盘（R16，0e9c2ae） |
+| 92 | `docs/CR/CR-0008-online-hardening.md` | DS | P3 | 否 | 本步已创建（R17） |
+| 93 | `docs/materials/positioning.md` | DS | P3 | 否 | 本步已创建（R17） |
+| 94 | `docs/materials/loop-and-architecture.md` | DS | P3 | 否 | 本步已创建（R17） |
+| 95 | `docs/materials/differentiation.md` | DS | P3 | 否 | 本步已创建（R17） |
+| 96 | `docs/materials/engineering-evidence.md` | DS | P3 | 否 | 本步已创建（R17） |
+| 97 | `Dockerfile` | CODEX | P3 | 否 | 待 R17 落盘 |
+| 98 | `docker-compose.yml` | CODEX | P3 | 否 | 待 R17 落盘 |
+| 99 | `Caddyfile` | CODEX | P3 | 否 | 待 R17 落盘 |
+| 100 | `scripts/deploy/README.md` | CODEX | P3 | 否 | 待 R17 落盘 |
+| 101 | `server/guard.py` | CODEX | P3 | 否 | 待 R17 落盘 |
+| 102 | `scripts/export_hint_samples.py` | CODEX | P3 | 否 | 待 R17 落盘 |
+| 103 | `docs/reviews/codex/r17-hint-samples.md` | CODEX | P3 | 否 | 待 R17 生成 |
+| 104 | `docs/reviews/codex/r17-online-hardening-report.md` | CODEX | P3 | 否 | 待 R17 落盘 |
 
 生成物说明：`app/android/**` 由 Capacitor 生成，整体归 CODEX，不逐文件纳入本表；`app/package-lock.json` 由 npm 生成，归 CODEX；运行时 SQLite 文件不入库（具体位置与忽略规则待 CODEX 会签）。
 
