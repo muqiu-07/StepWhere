@@ -260,9 +260,10 @@
         <h1>别人告诉你答案错了，<br>我们告诉你<em>从第几步开始错</em>。</h1>
         <p class="lead">StepWhere 面向高等数学推导：把你的推导切成有序步骤，定位第一个不成立的步骤 <b>k</b>，只给第 k 步的一条最小提示（不泄题、不给完整解答），再由你自己重写、验证、练变式。</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="downloads/StepWhere-v1.2.0-release.apk" download>下载 Android 安装包 <small>v1.2.0 · 3.2 MB</small></a>
+          <a class="btn btn-primary" href="downloads/StepWhere-v1.3.0-release.apk" download>下载 Android 安装包 <small>v1.3.0 · 3.4 MB</small></a>
+          <a class="btn btn-ghost" href="https://github.com/muqiu-07/StepWhere/releases/download/v1.3.0/StepWhere-Offline-win64-v1.3.0.zip" target="_blank" rel="noopener">下载离线演练包 <small>Windows · 46 MB</small></a>
           <a class="btn btn-ghost" href="workbench.html">在线体验 Demo <small>演示数据</small></a>
-          <a class="btn btn-ghost" href="https://github.com/muqiu-07/StepWhere" target="_blank" rel="noopener">查看 GitHub 仓库 ↗</a>
+          <a class="btn btn-ghost" href="https://github.com/muqiu-07/StepWhere" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
         </div>
         <div class="hero-meta">
           <span>Android 6.0+</span>
@@ -333,7 +334,7 @@
       <div class="sec-head">
         <div class="kicker">Screens</div>
         <h2>真实界面截图</h2>
-        <p>以下为在线模式的真实界面（本机后端、演示用 case_001；截图取自 v1.0.12，主流程五页自该版本起未改版）。手机端连不上后端时会自动进入只读演示模式，五个页面同样可以切换查看。也可以直接打开 <a href="workbench.html" style="color:var(--green);font-weight:650">单页交互 Demo ↗</a>（内置演示数据、不连接后端，非真实诊断）。</p>
+        <p>以下为在线模式的真实界面（本机后端、本地规则、关闭模型；①–⑥ 取自 v1.0.12 的主流程五页，⑦–⑩ 为 v1.3.0 的新界面：自建题表单、概念小卡、离线演练、错因地图）。手机端连不上后端时会自动进入只读演示模式，五个页面同样可以切换查看。也可以直接打开 <a href="workbench.html" style="color:var(--green);font-weight:650">单页交互 Demo ↗</a>（内置演示数据、不连接后端，非真实诊断）。</p>
       </div>
       <div class="shots">
         <figure class="shot">
@@ -360,6 +361,22 @@
           <div class="phone"><img src="assets/shots/06-log.png" alt="日志页：匿名学习者的失误统计与变式进度"></div>
           <figcaption><b>⑥ 日志</b>匿名学习者的失误统计与变式进度，不做排名</figcaption>
         </figure>
+        <figure class="shot">
+          <div class="phone"><img src="assets/shots/07-custom-case.png" alt="采集页的「自建题（贴入参考步骤）」表单"></div>
+          <figcaption><b>⑦ 自建题（v1.3.0）</b>贴入题干与一行一个参考步骤，复用切分→定位→提示→重写主链</figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="phone"><img src="assets/shots/08-concept-card.png" alt="定位页提示卡下方的概念小卡，显示相关概念：等价无穷小"></div>
+          <figcaption><b>⑧ 最小提示 + 概念小卡（v1.3.0）</b>只给第 k 步检查点；相关概念 chip 仅解释术语，不提供答案、不计入评测</figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="phone"><img src="assets/shots/09-practice.png" alt="离线演练页：10 道本地演练题与四步闯关进度"></div>
+          <figcaption><b>⑨ 离线演练（v1.3.0）</b>10 道本地演练题四步闯关；练习进度只存本机、不计评测</figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="phone"><img src="assets/shots/10-mistake-map.png" alt="日志页的错因地图：四类错因计数与关联题目"></div>
+          <figcaption><b>⑩ 错因地图（v1.3.0）</b>四类错因计数与关联题目，仅展示当前匿名日志的既有记录，不做排名</figcaption>
+        </figure>
       </div>
     </div>
   </section>
@@ -369,30 +386,31 @@
       <div class="sec-head">
         <div class="kicker">Evaluation</div>
         <h2>评测数据与它成立的边界</h2>
-        <p>项目自带离线 harness 与 20 道自建工程用例（8 道构造错例、7 道无错/同义改写、5 道自然错例），可以一条命令复现。</p>
+        <p>项目自带离线 harness 与 20 道自建工程用例（8 道构造错例、7 道无错/同义改写、5 道自然错例），可以一条命令复现；模型路径 2026-12-22 首跑、12-27 复跑两次，三次结果如实并列。</p>
       </div>
       <div class="evidence-grid">
         <div class="table-card">
           <table>
             <thead>
-              <tr><th>指标（n = 20）</th><th class="num">本地规则</th><th class="num">模型路径（单次）</th></tr>
+              <tr><th>指标（n = 20）</th><th class="num">本地规则</th><th class="num">模型 · 第 1 次<br>12-22</th><th class="num">模型 · 第 2/3 次<br>12-27（两次相同）</th></tr>
             </thead>
             <tbody>
-              <tr><td>步骤切分</td><td class="num">20 / 20</td><td class="num">20 / 20</td></tr>
-              <tr><td>首错 k 命中</td><td class="num">8 / 13 · 61.54%</td><td class="num">13 / 13 · 100.00%</td></tr>
-              <tr><td>错误类型一致</td><td class="num">8 / 8</td><td class="num">11 / 13 · 84.62%</td></tr>
-              <tr><td>误报（无错判为有错）</td><td class="num">2 / 7 · 28.57%</td><td class="num">0 / 7 · 0.00%</td></tr>
+              <tr><td>步骤切分（本地按行规则）</td><td class="num">20 / 20</td><td class="num">20 / 20</td><td class="num">20 / 20</td></tr>
+              <tr><td>首错 k 命中</td><td class="num">8 / 13 · 61.54%</td><td class="num">13 / 13</td><td class="num">13 / 13</td></tr>
+              <tr><td>错误类型一致</td><td class="num">8 / 8</td><td class="num">11 / 13</td><td class="num">9 / 13</td></tr>
+              <tr><td>误报（无错判为有错）</td><td class="num">2 / 7 · 28.57%</td><td class="num">0 / 7</td><td class="num">0 / 7</td></tr>
             </tbody>
           </table>
         </div>
         <div class="boundary">
           <h3>必须一起读的边界</h3>
           <ul>
-            <li>n = 20 为团队自建工程集，<b>不是盲测或留出集</b>；模型路径只完整跑过一次，没有重复试验。</li>
-            <li>类型一致率两列分母不同（本地只统计 8 个 k 命中，模型为 13 个），百分数不能直接比较。</li>
-            <li>0 / 7 误报不代表真实误报率为 0；016–020 自然错例在本地规则下 0/5，模型单次 5/5。</li>
-            <li>学习效果指标（提示后独立重做正确率、7 日留存）与提示不泄题的正式评分<b>尚未评测</b>，以上不是学习效果证据。</li>
-            <li>提示质量目前只有本地规则 13 条的<b>辅助评分</b>（H1 8/13、H2 13/13、H3 9/13，非正式、样本有偏、由项目成员自评）：不能外推到模型提示，也不代表学习效果。</li>
+            <li>n = 20 为团队自建工程集，<b>不是盲测或留出集</b>；模型路径三次（temperature 0）k 均 13/13，但<b>类型一致有波动</b>（11/13 → 9/13 → 9/13，后两次不一致为 001/003/008/018），不能写成固定准确率或普遍能力。</li>
+            <li>类型一致率两列分母不同（本地只统计 8 个 k 命中，模型为 13 个），百分数不能直接比较；0 / 7 误报只说明这 7 例，不代表真实误报率为 0。</li>
+            <li>016–020 自然错例：本地规则 k 0/5，模型三次均 5/5；本地 2/7 误报被 5 个逐字一致样本稀释（同义改写硬子集 2/2），不能称为「误报下降」。</li>
+            <li>学习效果指标（4.4 提示后独立重做、4.5 七日留存）<b>未测</b>；<b>真人小验证未执行</b>，页面没有任何真实用户数据或学习收益结论。</li>
+            <li>提示与重写验证只做了<b>辅助小样本</b>：hint 本地规则 13 条 H1 8/13、H2 13/13、H3 9/13、三项全过 8/13；模型口径 13 条 H1/H2/H3 三项全过 13/13（DS 单评、非盲、非金标，不外推模型整体，不等于「不泄题已证明」）。verify 12 条<b>构造样本</b>（非真人重写）local 8/12、model 11/12，不构成准确率结论。</li>
+            <li>pytest 冒烟 7 passed、两份本地 headless E2E 通过、local harness 20/20 可复跑；GitHub Actions 配置已落盘但未在 GitHub 实际运行；Docker 构建、公网部署、v1.3.0 真机均未验证。详见 <a href="https://github.com/muqiu-07/StepWhere/blob/main/docs/quality/test-report.md" style="color:var(--green);font-weight:650">测试文档草稿 ↗</a>。</li>
           </ul>
         </div>
       </div>
@@ -404,26 +422,39 @@
       <div class="sec-head">
         <div class="kicker">Download</div>
         <h2>下载与安装</h2>
-        <p>Android 安装包直接托管在本页，release 签名（证书 CN=StepWhere）。装好后离线即可进入演示模式；要跑完整诊断，再在 App 里连上后端。</p>
+        <p>Android 安装包直接托管在本页，release 签名（证书 CN=StepWhere）。装好后离线即可进入演示模式；要跑完整诊断，再在 App 里连上后端。Windows 离线演练包（46 MB）挂在 GitHub Release，解压双击即用。</p>
       </div>
       <div class="dl-grid">
         <div class="dl-card">
           <div class="dl-main">
             <div class="dl-info">
-              <span class="ver">最新版本 · v1.2.0（versionCode 14）</span>
-              <h3>StepWhere-release-v1.2.0.apk</h3>
-              <p>Android 6.0 及以上 · 约 3.2 MB · 通用包（无需选架构）</p>
-              <a class="btn" href="downloads/StepWhere-v1.2.0-release.apk" download>下载安装包（APK）</a>
+              <span class="ver">最新版本 · v1.3.0（versionCode 15）</span>
+              <h3>StepWhere-release-v1.3.0.apk</h3>
+              <p>Android 6.0 及以上 · 约 3.4 MB · 通用包（无需选架构）</p>
+              <a class="btn" href="downloads/StepWhere-v1.3.0-release.apk" download>下载安装包（APK）</a>
               <div class="dl-meta">
-                大小：3,370,274 字节<br>
-                SHA-256：<code>5bb70187b86f7f11a32e7401e1ed104b441f112e6886c1f24595fe0da1c38352</code><br>
-                签名：v1 + v2 校验通过，证书 CN=StepWhere
+                大小：3,380,446 字节<br>
+                SHA-256：<code>2cda005ebacb6347c925bcf48b7288d7639df49aa618a2c2fb8132459b304c16</code><br>
+                签名：v1 + v2 校验通过，证书 CN=StepWhere；v1.3.0 真机尚未复测
               </div>
             </div>
             <div class="qr-box">
-              <img src="assets/qr-apk.png" alt="手机扫码直接下载 StepWhere v1.2.0 Android 安装包" width="516" height="516">
+              <img src="assets/qr-apk.png" alt="手机扫码直接下载 StepWhere v1.3.0 Android 安装包" width="516" height="516">
               <b>手机扫码直接下载</b>
-              <span>v1.2.0 · 3.2 MB · 安卓 6.0+</span>
+              <span>v1.3.0 · 3.4 MB · 安卓 6.0+</span>
+            </div>
+          </div>
+          <div class="dl-main" style="margin-top:18px">
+            <div class="dl-info">
+              <span class="ver">Windows 离线演练包 · v1.3.0</span>
+              <h3>StepWhere-Offline-win64-v1.3.0.zip</h3>
+              <p>不需要 Python / Node / 模型 key，不联网；含 10 道本地演练题与 /practice 四步闯关。</p>
+              <a class="btn" href="https://github.com/muqiu-07/StepWhere/releases/download/v1.3.0/StepWhere-Offline-win64-v1.3.0.zip" target="_blank" rel="noopener">下载离线演练包（ZIP）</a>
+              <div class="dl-meta">
+                大小：45,987,735 字节（约 46 MB）<br>
+                SHA-256：<code>896ed74c5c038d613306159d0312fd69ec0ef6210f3c91299a4177b7873db370</code><br>
+                包内：StepWhere-Offline.exe（46,405,078 字节）+ 3 个启动 bat + quickstart.md；本机无 Python PATH 冒烟通过，其他 Windows 未验证
+              </div>
             </div>
           </div>
           <div class="qr-mobile-tip">你正在用手机访问，直接点上方「下载安装包（APK）」即可。</div>
@@ -432,8 +463,8 @@
           <h3>安装与使用</h3>
           <ol>
             <li>下载 APK 后点击安装；系统提示“未知来源应用”时选择允许（未上架应用商店的正常提示）。</li>
-            <li>直接打开：无后端时自动进入<b>只读演示模式</b>，五个页面（采集/校对/定位/重写/日志）都可切换，采集页可试拍照与相册本机预览。<br><b>v1.2.0 新增</b>：采集页「自建题」（贴入题干与参考步骤）、提示卡下方「相关概念」小卡、入口「离线演练」（10 道演练题四步闯关，需离线包或已加载演练题库的后端；v1.1.0 起）。</li>
-            <li>没有电脑/不想配后端：使用 <b>Windows 离线演练包</b>（单 exe 同源托管前端，41 MB，解压双击即用，不联网、不需要 key），说明见仓库 <code>docs/offline/quickstart.md</code>；该包约 41 MB，未随本页分发。</li>
+            <li>直接打开：无后端时自动进入<b>只读演示模式</b>，五个页面（采集/校对/定位/重写/日志）都可切换，采集页可试拍照与相册本机预览。<br><b>v1.3.0 新增</b>：日志页「错因地图 + 今日复测」、重写页「与改写前对比」diff、日志页「匿名档案」导出/导入（本地 JSON，不上传）；<br><b>v1.2.0</b>：离线演练（10 道演练题四步闯关）；<b>v1.1.0</b>：采集页「自建题」（贴入题干与参考步骤）、提示卡下方「相关概念」小卡。</li>
+            <li>没有电脑/不想配后端：使用 <b>Windows 离线演练包</b>（单 exe 同源托管前端，解压双击即用，不联网、不需要 key），<a href="https://github.com/muqiu-07/StepWhere/releases/download/v1.3.0/StepWhere-Offline-win64-v1.3.0.zip" target="_blank" rel="noopener" style="color:var(--green);font-weight:650">从 GitHub Release 下载 v1.3.0 离线包（46 MB）↗</a>；说明见仓库 <code>docs/offline/quickstart.md</code>，手机同 Wi-Fi 体验可运行包内 <code>start-practice-lan.bat</code>。</li>
             <li>想跑完整诊断：在电脑启动后端（仓库根执行 <code>.venv\Scripts\python.exe -m uvicorn server.main:app --host 0.0.0.0 --port 8000</code>，并设 <code>STEPWHERE_CORS_ORIGINS=*</code>），手机与电脑连同一 Wi-Fi，在 App「服务器地址」填 <code>http://&lt;电脑局域网IP&gt;:8000</code>，点「保存并重试」。</li>
           </ol>
           <div class="tip">局域网演示使用明文 HTTP，仅用于现场联调与演示；正式部署应改为 HTTPS 并关闭明文放行。App 不采集校名、姓名、学号或联系方式，学习记录只挂在匿名 learner_id 下。</div>
@@ -453,7 +484,8 @@
           <table>
             <thead><tr><th>版本</th><th>变化</th></tr></thead>
             <tbody>
-              <tr><td>v1.2.0</td><td>离线演练包：Windows 单 exe 同源托管 + 10 道演练题 /practice 四步闯关（本地规则、无外网、无 key）；模型开关与同源静态托管；API 限流与每日上限；可配置默认 API 地址（VITE_DEFAULT_API_BASE）；Docker/Caddy 部署件（本机无 Docker，未验证构建）。当前版本。</td></tr>
+              <tr><td>v1.3.0</td><td>错因地图 + 今日复测（复用既有 mistakes 接口）、重写前后 diff（只比学生自己两次内容）、匿名档案导出/导入（<code>stepwhere-profile-YYYYMMDD.json</code>，本地、不联网）；pytest 冒烟 7 项、本地 headless E2E、CI 配置（未在 GitHub Actions 实跑）、MIT LICENSE；离线演练包与 APK 重建（versionCode 15）。当前版本；真机未复测。</td></tr>
+              <tr><td>v1.2.0</td><td>离线演练包：Windows 单 exe 同源托管 + 10 道演练题 /practice 四步闯关（本地规则、无外网、无 key）；模型开关与同源静态托管；API 限流与每日上限；可配置默认 API 地址（VITE_DEFAULT_API_BASE）；Docker/Caddy 部署件（本机无 Docker，未验证构建）。</td></tr>
               <tr><td>v1.1.0</td><td>自建订正题（贴入题干与参考步骤，POST /api/cases，case_1001 起，只增不改）；概念小卡（20 个高数术语，提示卡下最多 4 个 chip，离线可读）。</td></tr>
               <tr><td>v1.0.12</td><td>连续指数链（如 a^b^c）保持原文不误渲染；在线顶部「服务器地址」面板可滚动。</td></tr>
               <tr><td>v1.0.11</td><td>步骤/证据/提示中的 x^3 等次方显示为数学上标（仅显示层，存储不变）；修复窄屏「服务器地址」面板被裁切。</td></tr>
@@ -476,18 +508,18 @@
       </div>
       <div class="cards-3">
         <div class="card">
-          <h3>架构</h3>
-          <p>Web 端 Vue 3 + Vite，经 Capacitor 封装为 Android 应用；服务端 FastAPI + SQLite；评测 harness 可离线复跑全部指标。另有 Windows 离线演练包（单 exe 同源托管、演练题库种子）与 Docker/Caddy 部署件（本机无 Docker，构建未验证）。</p>
-          <div class="stack"><span>Vue 3</span><span>Vite</span><span>Capacitor</span><span>FastAPI</span><span>SQLite</span><span>uvicorn</span></div>
+          <h3>架构与可评测</h3>
+          <p>五拍闭环：贴题校对 → 定位首错 → 最小提示 → 重写验证 → 变式沉淀（七步主链与 7 个业务对象不变）。Web 端 Vue 3 + Vite，经 Capacitor 封装为 Android 应用；服务端 FastAPI + SQLite；引擎五环节（split / align / localize / hint / verify）不直连数据库。评测 harness 可离线复跑全部指标，另有 pytest 冒烟、本地 headless E2E、CI 配置（未在 GitHub Actions 实跑）、Windows 离线演练包（单 exe）与 Docker/Caddy 部署件（本机无 Docker，构建未验证）。</p>
+          <div class="stack"><span>Vue 3</span><span>Vite</span><span>Capacitor</span><span>FastAPI</span><span>SQLite</span><span>uvicorn</span><span>pytest</span></div>
         </div>
         <div class="card">
-          <h3>模型与降级</h3>
-          <p>配置 <code>DEEPSEEK_API_KEY</code> 时诊断优先走 <code>deepseek-chat</code>（temperature 0、20s 超时、失败重试 1 次）；无密钥、超时或结构不合法时自动回退本地规则，并在报告中如实计数。</p>
-          <div class="stack"><span>deepseek-chat（闭源商业 API）</span><span>未使用开源模型权重</span><span>严格 JSON 校验</span></div>
+          <h3>模型、降级与可解释</h3>
+          <p>首错给出 k、错误类型、证据与置信度；配置 <code>DEEPSEEK_API_KEY</code> 时诊断优先走 <code>deepseek-chat</code>（temperature 0、20s 超时、失败重试 1 次）；无密钥、超时或结构不合法时回退本地规则并保留 trace；后端不可用时进入只读演示模式（不写库、不发 POST）。<b>可降级</b>之外，模型三次结果与辅助评分均按原始分母如实报告，不写超证据结论。</p>
+          <div class="stack"><span>deepseek-chat（闭源商业 API）</span><span>未使用开源模型权重</span><span>严格 JSON 校验</span><span>可解释 / 可降级</span></div>
         </div>
         <div class="card">
           <h3>源码与文档</h3>
-          <p>源码、评测用例、评测报告、会签与 AI 辅助开发记录都在公开仓库里；评测用例为自建，未使用第三方数据集。仓库为参赛作品源码，未声明开源许可证（引用请注明出处）。</p>
+          <p>源码、评测用例、评测报告、测试文档、会签与 AI 辅助开发记录都在公开仓库里；评测用例为自建，未使用第三方数据集。仓库采用 <b>MIT 许可证</b>（见仓库 <code>LICENSE</code>，引用请注明出处）。</p>
           <p style="margin-top:12px"><a href="https://github.com/muqiu-07/StepWhere" target="_blank" rel="noopener" style="color:var(--green);font-weight:650;text-decoration:none">github.com/muqiu-07/StepWhere ↗</a></p>
         </div>
       </div>
