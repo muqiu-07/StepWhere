@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import {
   createAttempt,
   diagnose,
@@ -33,6 +34,7 @@ const practiceModules = import.meta.glob('../fixtures/practice-cases.json', {
   eager: true,
   import: 'default',
 })
+const route = useRoute()
 
 function isValidPracticeCase(item) {
   if (!item || typeof item !== 'object' || Array.isArray(item)) {
@@ -710,7 +712,10 @@ async function verifyPracticeBackend() {
 onMounted(() => {
   loadProgress()
   const storedActive = progress.value.activeCaseId
+  const requested = String(route.query.case || '')
+  const requestedCase = cases.find((item) => item.case_id === requested)?.case_id
   const initial =
+    requestedCase ||
     cases.find((item) => item.case_id === storedActive)?.case_id ||
     cases[0]?.case_id ||
     ''
@@ -767,7 +772,7 @@ onBeforeUnmount(() => {
             <strong>{{ guessCorrectCount }}</strong>
           </div>
           <div class="metric">
-            <span class="muted">改对</span>
+            <span class="muted">验证通过</span>
             <strong>{{ rewriteCorrectCount }}</strong>
           </div>
           <div class="metric">

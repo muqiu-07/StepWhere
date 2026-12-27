@@ -115,6 +115,8 @@ def _build_child_environment(base: Path, with_model: bool) -> dict[str, str]:
         base / "app" / "src" / "fixtures" / "practice-cases.json"
     )
     environment["STEPWHERE_DB_PATH"] = str(user_database_path())
+    environment.setdefault("STEPWHERE_RATE_LIMIT_PER_MIN", "0")
+    environment.setdefault("STEPWHERE_DAILY_DIAGNOSE_LIMIT", "0")
     return environment
 
 

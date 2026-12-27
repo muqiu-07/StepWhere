@@ -28,6 +28,9 @@ const variantLoading = ref(false)
 const variant = ref(null)
 const variantMessage = ref('')
 const variantError = ref('')
+const rewriteBaseline = ref([])
+const rewriteDiff = ref([])
+const diffExpanded = ref(false)
 let rowKey = 1
 
 const canSubmit = computed(
@@ -60,6 +63,14 @@ function splitAtFirstError(values, errorK) {
   }))
 }
 
+function saveRewriteBaseline(clearDiff = true) {
+  rewriteBaseline.value = fullChainPayload()
+  if (clearDiff) {
+    rewriteDiff.value = []
+    diffExpanded.value = false
+  }
+}
+
 async function loadAttempt() {
   if (!activeAttemptId.value) {
     error.value = '缺少 attempt 参数，请先从采集页开始。'
@@ -78,6 +89,7 @@ async function loadAttempt() {
     }
     const errorK = Number(route.query.k) || data.first_error?.k
     splitAtFirstError(data.steps, errorK)
+    saveRewriteBaseline()
     hint.value = data.hint
     firstError.value = data.first_error
   } catch (err) {
@@ -96,6 +108,45 @@ function fullChainPayload() {
     }))
 }
 
+function buildRewriteDiff(before, after) {
+  const beforeBySeq = new Map(before.map((step) => [step.seq, step.content]))
+  const afterBySeq = new Map(after.map((step) => [step.seq, step.content]))
+  const sequenceNumbers = [
+    ...new Set([...beforeBySeq.keys(), ...afterBySeq.keys()]),
+  ].sort((left, right) => left - right)
+
+  return sequenceNumbers.map((seq) => {
+    const beforeContent = beforeBySeq.get(seq)
+    const afterContent = afterBySeq.get(seq)
+    if (beforeContent !== undefined && afterContent !== undefined) {
+      const unchanged = beforeContent === afterContent
+      return {
+        seq,
+        status: unchanged ? 'unchanged' : 'changed',
+        label: unchanged ? '未改' : '已改',
+        before: beforeContent,
+        after: afterContent,
+      }
+    }
+    if (beforeContent !== undefined) {
+      return {
+        seq,
+        status: 'deleted',
+        label: '已改（删除）',
+        before: beforeContent,
+        after: '',
+      }
+    }
+    return {
+      seq,
+      status: 'added',
+      label: '已改（新增）',
+      before: '',
+      after: afterContent,
+    }
+  })
+}
+
 async function submitRewrite() {
   if (!canSubmit.value) {
     error.value = '请补全第 k 步及之后的步骤，再提交重写。'
@@ -103,9 +154,15 @@ async function submitRewrite() {
   }
   submitting.value = true
   error.value = ''
+  const baselineBeforeSubmit = rewriteBaseline.value
   const submittedSteps = fullChainPayload()
   try {
     const response = await retry(activeAttemptId.value, submittedSteps)
+    rewriteDiff.value = buildRewriteDiff(
+      baselineBeforeSubmit,
+      submittedSteps,
+    )
+    diffExpanded.value = true
     result.value = response.result
     activeAttemptId.value = response.attempt.attempt_id
     rememberAttemptId(activeAttemptId.value)
@@ -122,6 +179,7 @@ async function submitRewrite() {
       hint.value = response.hint
       const nextK = response.first_error?.k || k.value
       splitAtFirstError(submittedSteps, nextK)
+      saveRewriteBaseline(false)
       await router.replace({
         path: '/retry',
         query: { attempt: activeAttemptId.value, k: nextK },
@@ -227,6 +285,44 @@ onMounted(loadAttempt)
       <router-link :to="{ path: '/review', query: { attempt: activeAttemptId } }">
         返回校对
       </router-link>
+    </div>
+
+    <div v-if="rewriteDiff.length" class="card rewrite-diff-card">
+      <div class="pattern-heading">
+        <div>
+          <p class="eyebrow">仅比较学生自己的两次内容</p>
+          <h3>与改写前对比</h3>
+        </div>
+        <button
+          type="button"
+          class="secondary"
+          @click="diffExpanded = !diffExpanded"
+        >
+          {{ diffExpanded ? '收起对比' : '展开对比' }}
+        </button>
+      </div>
+
+      <div v-if="diffExpanded" class="rewrite-diff-list">
+        <article
+          v-for="item in rewriteDiff"
+          :key="item.seq"
+          class="rewrite-diff-row"
+          :class="`diff-${item.status}`"
+        >
+          <div class="rewrite-diff-heading">
+            <strong>第 {{ item.seq }} 步</strong>
+            <span class="badge">{{ item.label }}</span>
+          </div>
+          <p v-if="item.before">
+            <span class="muted">改写前：</span>
+            <MathText :text="item.before" />
+          </p>
+          <p v-if="item.after">
+            <span class="muted">提交后：</span>
+            <MathText :text="item.after" />
+          </p>
+        </article>
+      </div>
     </div>
   </section>
 </template>

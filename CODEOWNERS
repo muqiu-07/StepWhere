@@ -39,6 +39,10 @@
 /docs/CR/CR-0006-custom-case-glossary.md @ds
 /docs/CR/CR-0007-offline-practice.md @ds
 /docs/CR/CR-0008-online-hardening.md @ds
+/docs/CR/CR-0009-feature-supplement.md @ds
+/tests/** @codex
+/.github/** @codex
+/LICENSE @codex
 # 后续格式（由 CODEX 在对应 CR 创建时追加，二选一）：
 # /docs/CR/CR-NNNN-<slug>.md @ds
 # /docs/CR/CR-NNNN-<slug>.md @codex

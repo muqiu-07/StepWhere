@@ -161,3 +161,9 @@ echo | openssl s_client -servername <YOUR_DOMAIN> -connect <YOUR_DOMAIN>:443 2>/
 ```
 
 只有实际看到未过期证书和续期日志后才能记录续期正常；本手册不预设“已自动续期成功”。
+
+## 风险与限制
+
+- `server/guard.py` 只在直连对端为私有/环回地址时信任 `X-Forwarded-For` 的最后一段。Compose 中 `api` 不向宿主机发布 8000，因此公网路径由 Caddy 写入可信来源；若绕过 Compose，直接用 `--host 0.0.0.0` 暴露到局域网，私网客户端可能伪造该头绕过按来源 IP 的分桶。不要把这种直连模式当作公网防滥用边界。
+- 限流桶与每日诊断计数均保存在单个 Uvicorn 进程内存中。当前 Compose 明确使用单 worker；多 worker、进程重启或水平扩容后不会共享计数，重启会清空内存状态。
+- 需要多实例共享限额时，应另行引入可信网关或共享存储方案；本轮不增加 Redis、监控平台或新的运行依赖。

@@ -1,6 +1,7 @@
 param(
     [string]$OutputRoot = 'D:\WorkBuddy\2026-12-20-17-22-35\offline',
-    [string]$PipIndex = 'https://pypi.org/simple'
+    [string]$PipIndex = 'https://pypi.org/simple',
+    [string]$Version = '1.3.0'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -18,7 +19,8 @@ foreach ($Required in @($Python, $Launcher, $DistDir, $PracticeFile, $Quickstart
 }
 
 New-Item -ItemType Directory -Path $OutputRoot -Force | Out-Null
-$PyInstallerRoot = Join-Path $OutputRoot '_pyinstaller'
+$VersionSuffix = $Version -replace '[^0-9A-Za-z._-]', '-'
+$PyInstallerRoot = Join-Path $OutputRoot "_pyinstaller-v$VersionSuffix"
 $PyDist = Join-Path $PyInstallerRoot 'dist'
 $PyWork = Join-Path $PyInstallerRoot 'work'
 $PySpec = Join-Path $PyInstallerRoot 'spec'
@@ -63,7 +65,7 @@ if (-not (Test-Path -LiteralPath $BuiltExe)) {
     throw 'PyInstaller 已返回成功，但未找到 StepWhere-Offline.exe'
 }
 
-$PackageDir = (Join-Path $OutputRoot 'StepWhere-Offline-win64').ToString()
+$PackageDir = (Join-Path $OutputRoot "StepWhere-Offline-win64-v$VersionSuffix").ToString()
 New-Item -ItemType Directory -Path $PackageDir -Force | Out-Null
 Copy-Item -LiteralPath $BuiltExe -Destination (Join-Path $PackageDir 'StepWhere-Offline.exe') -Force
 Copy-Item -LiteralPath $Quickstart -Destination (Join-Path $PackageDir 'quickstart.md') -Force
@@ -82,10 +84,18 @@ cd /d "%~dp0"
 "%~dp0StepWhere-Offline.exe" --lan %*
 if errorlevel 1 pause
 '@
+$PracticeLanBat = @'
+@echo off
+setlocal
+cd /d "%~dp0"
+"%~dp0StepWhere-Offline.exe" --lan %*
+if errorlevel 1 pause
+'@
 Set-Content -LiteralPath (Join-Path $PackageDir 'start-offline.bat') -Value $StartBat -Encoding ASCII -Force
 Set-Content -LiteralPath (Join-Path $PackageDir 'start-offline-lan.bat') -Value $LanBat -Encoding ASCII -Force
+Set-Content -LiteralPath (Join-Path $PackageDir 'start-practice-lan.bat') -Value $PracticeLanBat -Encoding ASCII -Force
 
-$ZipPath = Join-Path $OutputRoot 'StepWhere-Offline-win64.zip'
+$ZipPath = Join-Path $OutputRoot "StepWhere-Offline-win64-v$VersionSuffix.zip"
 Compress-Archive -Path $PackageDir -DestinationPath $ZipPath -Force
 
 $Exe = Get-Item -LiteralPath (Join-Path $PackageDir 'StepWhere-Offline.exe')

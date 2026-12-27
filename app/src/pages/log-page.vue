@@ -1,9 +1,12 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { getLearnerId, getMistakeLogs } from '../api-client.js'
+import MistakeMap from '../components/mistake-map.vue'
 import MistakeSummary from '../components/mistake-summary.vue'
+import ProfileTransfer from '../components/profile-transfer.vue'
 
-const learnerId = getLearnerId()
+const learnerId = ref(getLearnerId())
+const practiceRefreshKey = ref(0)
 const counts = ref({
   概念: 0,
   计算: 0,
@@ -18,7 +21,9 @@ async function loadLogs() {
   loading.value = true
   error.value = ''
   try {
-    const result = await getMistakeLogs(learnerId)
+    const currentLearnerId = getLearnerId()
+    learnerId.value = currentLearnerId
+    const result = await getMistakeLogs(currentLearnerId)
     counts.value = result.error_type_counts
     patterns.value = result.mistake_patterns
   } catch (err) {
@@ -26,6 +31,11 @@ async function loadLogs() {
   } finally {
     loading.value = false
   }
+}
+
+function handleProfileImported() {
+  practiceRefreshKey.value += 1
+  void loadLogs()
 }
 
 onMounted(loadLogs)
@@ -44,6 +54,20 @@ onMounted(loadLogs)
       </div>
       <p v-if="error" class="error" role="alert">{{ error }}</p>
     </div>
-    <MistakeSummary v-if="!loading && !error" :counts="counts" :patterns="patterns" />
+    <MistakeMap
+      v-if="!loading && !error"
+      :counts="counts"
+      :patterns="patterns"
+      :refresh-key="practiceRefreshKey"
+    />
+    <MistakeSummary
+      v-if="!loading && !error"
+      :counts="counts"
+      :patterns="patterns"
+    />
+    <ProfileTransfer
+      :learner-id="learnerId"
+      @imported="handleProfileImported"
+    />
   </section>
 </template>

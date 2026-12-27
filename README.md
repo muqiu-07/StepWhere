@@ -4,7 +4,7 @@
 
 StepWhere 是一个面向高等数学推导的**步骤级首错诊断 + 最小提示**学习工具：把学生的推导切成有序步骤，校对后与参考解对齐，定位第一个不成立的步骤 `k`，只给第 `k` 步的一条最小提示（不泄题、不给完整解答），学生重写后再验证是否修正，并把失误模式沉淀为变式题与匿名失误统计。
 
-- **Android 端**：Capacitor 封装，release 签名 APK（v1.2.0）
+- **Android 端**：Capacitor 封装，release 签名 APK（v1.3.0）
 - **Web 端**：Vue 3 + Vite
 - **服务端**：FastAPI + SQLite；规则引擎（离线可解释、可降级）+ 可选 DeepSeek 模型路径（严格 JSON 校验，失败自动回退本地）
 
@@ -78,17 +78,31 @@ Remove-Item Env:VITE_DEFAULT_API_BASE
 
 ```powershell
 .venv\Scripts\python.exe scripts\export_hint_samples.py
+.venv\Scripts\python.exe scripts\export_hint_samples.py --mode model
+.venv\Scripts\python.exe scripts\export_verify_samples.py
 ```
 
-脚本只走既有 local 引擎并写 `docs/reviews/codex/r17-hint-samples.md`；输出不是金标、不是评测结论，也不证明 hint 质量通过。
+`export_hint_samples.py` 默认仍走 local 引擎并写 `r17-hint-samples.md`；`--mode model` 只有在模型开关允许且进程已有 key 时才写 `r18-hint-samples-model.md`。`export_verify_samples.py` 构造 12 条非真人 verify 小样本并如实记录 local 结果。两者都不是金标、不是评测结论，也不证明 hint/verify 质量通过。
 
 ## 离线演练
 
-- 面向无外网、无 Python/Node、无模型 key 的 Windows，可解压 `StepWhere-Offline-win64.zip` 后双击 `StepWhere-Offline.exe`。启动器只监听本机，默认用本地规则与 `case_901`–`case_910` 十道演练题，数据库放在 `%LOCALAPPDATA%\StepWhere-Offline\`。
+- 面向无外网、无 Python/Node、无模型 key 的 Windows，可解压版本化离线包（当前 release 为 `StepWhere-Offline-win64-v1.3.0.zip`）后双击 `StepWhere-Offline.exe`。启动器只监听本机，默认用本地规则与 `case_901`–`case_910` 十道演练题，数据库放在 `%LOCALAPPDATA%\StepWhere-Offline\`。
 - 浏览器自动打开 `http://127.0.0.1:<端口>/#/practice`；也可在页面的“离线演练”入口直接进入。端口默认 8000，占用时顺延到 8020。
 - 同一 Wi-Fi/热点体验手机浏览器时运行 `start-offline-lan.bat`；它会监听局域网并打印访问地址。离线演练不读取模型 key，不联网请求模型；只有源码启动并显式传 `--with-model` 且进程本身已有 key 时才保留模型入口。
 - 演练进度只保存在当前浏览器 `localStorage`，作答只写入本机演练库；不进入 n=20、模型报告或任何评测证据。题库没有 `gold`，结果只作本地练习，参考步骤为准。
 - 边界：朋友机器、手机局域网真机和离线 APK 仍需人工复测；正式在线演示继续使用 APK。图片仍只做本机对照预览，不做 OCR。
+
+## 测试与 CI
+
+```powershell
+.venv\Scripts\python.exe -m pytest -q
+node scripts/e2e/smoke.mjs
+node scripts/e2e/r18-features.mjs
+```
+
+- `pytest` 通过 TestClient 与临时 SQLite 覆盖健康检查、20 例、练习 seed、自建题校验、诊断/重写、锁前 409、限流和每日上限，不调用模型或外网。
+- 两个 E2E 脚本使用本地 headless Chrome/CDP、临时数据库与关闭限流后的服务；结果只是本地浏览器冒烟，不代表真机或模型效果。
+- `.github/workflows/ci.yml` 在 push/PR 上运行 pytest、local harness 结果断言与 Node 20 前端构建，不保存 key、不调用模型。仓库没有把尚未在 GitHub 上实际执行的 Actions 记作绿色。
 
 ## 自建题
 
@@ -139,7 +153,7 @@ scripts/              构建与模型探针脚本
 - 自研部分：服务端引擎、评测 harness、前端页面、评测用例、脚本与文档为原创。
 - 开源组件：Vue、vue-router、Vite、Capacitor、FastAPI、uvicorn、pydantic 等，许可证以各项目为准。
 - 模型：`deepseek-chat` 为闭源商业 API，未使用开源模型权重；评测用例为自建，未使用第三方数据集。
-- 本仓库为参赛作品源码，未声明开源许可证；引用请注明出处。
+- 本仓库为参赛作品源码，采用 MIT 许可证，见 [LICENSE](LICENSE)；引用请注明出处。
 
 ## 未实现 / 未验证
 
