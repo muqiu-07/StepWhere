@@ -24,6 +24,10 @@
 
 `p0-user-trial-simulated.md` 为 AI 机械生成的合成占位数据（非真人、非证据、不计入任何指标与 4.4/4.5），仅演示记录结构，待真人执行后以 p0-user-trial-results.md 为准。
 
+- `hint-rubric-scores-model.md` 为 R19 对 13 条模型口径 hint 的 DS 单评记录（非盲、非金标、非正式）；与本地 `hint-rubric-scores.md` 仅并列呈现，不作优劣比较。
+- `verify-small-sample.md` 为 R19 的 12 条构造 verify 小样本记录（期望=实际 local 8/12、model 11/12）；非真人重写，不构成准确率或质量结论。
+- `docs/quality/test-report.md` 为 R19 的测试文档草稿（复赛材料基础），不是最终验收报告；未验证项以该文为准。
+
 ## 生成与复现
 
 DS 从仓库根目录运行 harness，把实际输出整段保留在报告开头：

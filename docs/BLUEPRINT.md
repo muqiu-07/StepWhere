@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 |---|---|
 | 版本 | v1.0 |
-| 状态 | 已冻结（2026-12-21）；CR-0007 已落盘；CR-0008 已落盘；CR-0009 已批准（预批准，实现待 R18 验收） |
+| 状态 | 已冻结（2026-12-21）；CR-0007 已落盘；CR-0008 已落盘；CR-0009 已落盘（R18，2fe8693；补记 34ab044；v1.3.0，/workbench 真实接口未做） |
 | 写入者 | DS |
 | 会签 | CODEX（已会签：`docs/reviews/codex/feasibility.md`） |
 | 依赖 | `docs/COLLAB.md` v1.0、`docs/contracts/data_model.md` v1.0 |
@@ -78,7 +78,7 @@ StepWhere 要让学习者完成一条可追溯的学习闭环：
 
 **公网部署与加固（CR-0008，已实现（v1.2.0，R17））**：Dockerfile / docker-compose.yml / Caddyfile 与 `scripts/deploy/README.md` 部署件、按来源 IP 限流与每日诊断上限、`VITE_DEFAULT_API_BASE` 默认地址和 hint 样本导出已按 CR-0008 落盘；不改变七步主链、7 个对象、状态机、指标与冻结 Prompt。**Docker 构建未验证（本机无 docker），公网 HTTPS、域名/TLS 与 4G 手机未验证；部署件、限流、默认地址与样例只作交付与运维能力，不计证据。**
 
-**R18 功能补充与工程项（CR-0009，已批准（预批准），实现待 R18 验收）**：错因地图+今日复测、重写 diff、匿名档案码与可选 `/workbench` 真实接口属前端产品体验，另含 pytest/E2E/CI、离线启动器限额置零、`scripts/offline/start-practice-lan.bat`、演练文案与 v1.3.0 重建等工程项；不改 7 个对象字段、状态机、指标口径、冻结 Prompt、`eval/cases` 与既有报告。**R18 三项为产品体验、不计证据**；练习与演练记录不并入 n=20、4.4、4.5，未落盘/未验收项不写成已实现。
+**R18 功能补充与工程项（CR-0009，已实现 v1.3.0（R18，2fe8693；/workbench 真实接口按 CR 允许砍掉））**：错因地图+今日复测、重写 diff、匿名档案码与可选 `/workbench` 真实接口属前端产品体验，另含 pytest/E2E/CI、离线启动器限额置零、`scripts/offline/start-practice-lan.bat`、演练文案与 v1.3.0 重建等工程项；不改 7 个对象字段、状态机、指标口径、冻结 Prompt、`eval/cases` 与既有报告。**R18 三项为产品体验、不计证据**；练习与演练记录不并入 n=20、4.4、4.5；pytest 7 passed、两份 E2E 本地通过（非真机）、CI 配置未在 GitHub Actions 实跑、MIT LICENSE 已落盘；`/workbench` 真实接口未做。
 
 ## 3. 七步链路
 
@@ -280,15 +280,25 @@ StepWhere 要让学习者完成一条可追溯的学习闭环：
 | 107 | `eval/reports/p0-user-trial-simulated.md` | DS | P3 | 否 | 本步已创建（合成、非证据） |
 | 108 | `docs/materials/ppt-outline.md` | DS | P3 | 否 | 本步已创建 |
 | 109 | `docs/materials/site-copy.md` | DS | P3 | 否 | 本步已创建 |
-| 110 | `app/src/components/mistake-map.vue` | CODEX | P3 | 否 | 待 R18 落盘 |
-| 111 | `app/src/components/profile-transfer.vue` | CODEX | P3 | 否 | 待 R18 落盘 |
-| 112 | `app/src/pages/workbench-page.vue` | CODEX | P3 | 否 | 待 R18 落盘 |
+| 110 | `app/src/components/mistake-map.vue` | CODEX | P3 | 否 | 已落盘（R18，2fe8693） |
+| 111 | `app/src/components/profile-transfer.vue` | CODEX | P3 | 否 | 已落盘（R18，2fe8693） |
+| 112 | `app/src/pages/workbench-page.vue` | CODEX | P3 | 否 | 未做（按 CR 允许砍掉；`/workbench` 真实接口未做） |
 | 113 | （工作区 `site/workbench.html`，不在仓库内，不入库） | — | — | — | 仓库外静态演示页，由工作区维护 |
-| 114 | `scripts/offline/start-practice-lan.bat` | CODEX | P3 | 否 | 待 R18 落盘 |
-| 115 | `tests/test_smoke.py` | CODEX | P3 | 否 | 待 R18 落盘 |
-| 116 | `scripts/e2e/smoke.mjs` | CODEX | P3 | 否 | 待 R18 落盘 |
-| 117 | `.github/workflows/ci.yml` | CODEX | P3 | 否 | 待 R18 落盘 |
-| 118 | `docs/reviews/codex/r18-feature-supplement-report.md` | CODEX | P3 | 否 | 待 R18 落盘 |
+| 114 | `scripts/offline/start-practice-lan.bat` | CODEX | P3 | 否 | 已落盘（R18，2fe8693） |
+| 115 | `tests/test_smoke.py` | CODEX | P3 | 否 | 已落盘（R18，2fe8693） |
+| 116 | `scripts/e2e/smoke.mjs` | CODEX | P3 | 否 | 已落盘（R18，2fe8693） |
+| 117 | `.github/workflows/ci.yml` | CODEX | P3 | 否 | 已落盘（R18，2fe8693） |
+| 118 | `docs/reviews/codex/r18-feature-supplement-report.md` | CODEX | P3 | 否 | 已落盘（R18，2fe8693） |
+| 119 | `LICENSE` | CODEX | P3 | 否 | 已落盘（R18，2fe8693） |
+| 120 | `server/requirements-dev.txt` | CODEX | P3 | 否 | 已落盘（R18，2fe8693） |
+| 121 | `scripts/export_verify_samples.py` | CODEX | P3 | 否 | 已落盘（R18，2fe8693） |
+| 122 | `scripts/e2e/r18-features.mjs` | CODEX | P3 | 否 | 已落盘（R18，2fe8693） |
+| 123 | `docs/reviews/codex/r18-hint-samples-model.md` | CODEX | P3 | 否 | 已落盘（R18，2fe8693） |
+| 124 | `docs/reviews/codex/r18-verify-samples.md` | CODEX | P3 | 否 | 已落盘（R18，2fe8693） |
+| 125 | `eval/reports/hint-rubric-scores-model.md` | DS | P3 | 否 | 本步已创建 |
+| 126 | `eval/reports/verify-small-sample.md` | DS | P3 | 否 | 本步已创建 |
+| 127 | `docs/quality/test-report.md` | DS | P3 | 否 | 本步已创建 |
+| 128 | `docs/materials/final-pack-outline.md` | DS | P3 | 否 | 本步已创建 |
 
 生成物说明：`app/android/**` 由 Capacitor 生成，整体归 CODEX，不逐文件纳入本表；`app/package-lock.json` 由 npm 生成，归 CODEX；运行时 SQLite 文件不入库（具体位置与忽略规则待 CODEX 会签）。
 

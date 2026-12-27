@@ -34,3 +34,10 @@
 - 数字只引用上述报告的实际运行值；local 为切分 20/20、k 8/13、类型 8/8、误报 2/7，model 为单次切分 20/20、k 13/13、类型 11/13、误报 0/7。不得写成普遍能力、学习收益或零误报保证。
 - 没有 4.4/4.5、hint 评分、verify 判定、真人小验证、公网/4G 手机验收的已保存结果；没有的结论留空为“未验证”，不用计划、演示、headless 或构建记录替代。
 - R17 完成后只新增实际生成的报告与导出文件；未实际执行的 Docker/TLS/4G/真实 key 检查继续标未验证。R16 会签的未验证项不因 R17 文档落盘而关闭。
+
+## 5. R18 / R19 事实补记（2026-12-27，覆盖上文旧状态）
+
+- R17 报告、hint 样例与会签已落盘；上文的“待 R17 落盘/待生成”不再代表当前状态。R18 v1.3.0（`2fe8693`，验收补记 `34ab044`）已落盘错因地图+今日复测、重写 diff、匿名档案码、pytest/E2E、CI 配置、MIT LICENSE、v1.3.0 离线包与 APK；`/workbench` 真实接口未做。
+- R18 报告：`docs/reviews/codex/r18-feature-supplement-report.md`（含 §10 验收补记）；pytest **7 passed in 3.19s**（WorkBuddy 复跑 **7 passed in 6.02s**，任务书口径）；E2E `smoke.mjs` 与 `r18-features.mjs` 本地 360×800 通过（非真机）；CI 配置本地解析通过、**未在 GitHub Actions 实际运行**；APK 3,380,446B、离线 zip 45,987,735B、exe 46,405,078B。
+- R19 报告：`eval/reports/hint-rubric-scores-model.md`（模型 13 条 DS 单评、非盲、非金标：H1 13/13、H2 13/13、H3 13/13、三项全过 13/13，不外推整体）；`eval/reports/verify-small-sample.md`（12 条构造样本 local 8/12、model 11/12，非真人、不作准确率结论）；`docs/quality/test-report.md`（测试文档草稿）；`docs/materials/final-pack-outline.md`（复赛材料包 8 份提纲）。
+- 仍未验证：真人小验证未执行；verify 准确率、hint 正式质量、4.4/4.5 未评；Docker 构建未验证、公网 HTTPS/4G、v1.3.0 APK 真机未测；模型仍为自建 n=20 工程集结果且类型有波动。辅助评分、构造样本、E2E、pytest 与 CI 配置均不等同于模型效果、学习收益或真实用户验证。
