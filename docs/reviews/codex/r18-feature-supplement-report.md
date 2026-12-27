@@ -335,3 +335,9 @@ EXE_SMOKE_OK
 - `/workbench` 真实接口已砍；工作区静态展示页不能当作真实诊断入口。
 - 离线包依赖 PyInstaller 收集隐式模块，体积增至约 46MB，应在发放前保留本轮无 Python PATH 冒烟步骤。
 - 档案导入只替换 `stepwhere_learner_id` 与 `stepwhere_practice_v1`；异 ID 必须保留二次确认，取消路径已测试不写。
+
+## 10. 验收复跑补记（WorkBuddy，2026-12-27 17:25）
+
+- 验收环境进程内已有 `DEEPSEEK_API_KEY`；WorkBuddy 以 `STEPWHERE_MODEL_MODE=on .venv/Scripts/python.exe scripts/export_hint_samples.py --mode model` 实跑了模型口径 hint 导出，产出 `docs/reviews/codex/r18-hint-samples-model.md`（13 条：case_001–008、016–020）。
+- 同一环境下重跑 `scripts/export_verify_samples.py`，`docs/reviews/codex/r18-verify-samples.md` 的 model 栏由「未跑」更新为实跑结果：**model 期望=实际 11/12**（仅 12 号 case_017 断链构造样本 model 判 correct）；local 仍 **8/12**。
+- 以上仍是 12 条构造样本 + 13 条模型 hint 的原始输出，非金标、非真人重写、非准确率结论；本节覆盖第 8 节「模型 hint 导出未执行；verify model 口径未执行」的状态描述，其余未验证项不变。
