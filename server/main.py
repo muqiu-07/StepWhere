@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from server import storage
+from server.guard import RequestGuardMiddleware
 from server.routes import router
 
 
@@ -32,6 +33,9 @@ def create_app() -> FastAPI:
         redoc_url=None,
         openapi_url=None,
     )
+    # Starlette wraps in reverse registration order, so CORS is outermost and
+    # 429 responses produced by the guard still receive CORS headers.
+    application.add_middleware(RequestGuardMiddleware)
     application.add_middleware(
         CORSMiddleware,
         allow_origins=_cors_origins(),

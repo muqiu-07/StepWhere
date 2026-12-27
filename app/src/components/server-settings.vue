@@ -1,8 +1,17 @@
+<script>
+import { reactive } from 'vue'
+
+// The online panel unmounts when a failed probe switches the app to demo mode.
+// Keeping status in module scope lets the demo-banner instance show the result.
+const sharedStatus = reactive({ value: '' })
+</script>
+
 <script setup>
 import { computed, ref } from 'vue'
 import { demoState, probeBackend } from '../demo-mode.js'
 import {
   clearApiBaseUrl,
+  getApiBaseSource,
   getApiBaseUrl,
   setApiBaseUrl,
 } from '../server-config.js'
@@ -15,11 +24,25 @@ defineProps({
 })
 
 const currentBase = ref(getApiBaseUrl())
+const currentSource = ref(getApiBaseSource())
 const draft = ref(currentBase.value)
 const error = ref('')
-const status = ref('')
+const status = computed({
+  get: () => sharedStatus.value,
+  set: (value) => {
+    sharedStatus.value = value
+  },
+})
 
-const currentLabel = computed(() => currentBase.value || '同源（当前页面）')
+const currentLabel = computed(() => {
+  if (currentSource.value === 'manual') {
+    return `手动设置：${currentBase.value}`
+  }
+  if (currentSource.value === 'built-in') {
+    return `内置默认（在线）：${currentBase.value}`
+  }
+  return '同源（当前页面）'
+})
 const helpText =
   '留空=同源；手机演示：电脑用 STEPWHERE_CORS_ORIGINS=* uvicorn server.main:app --host 0.0.0.0 --port 8000 启动，手机与电脑同一 Wi-Fi，填 http://<电脑局域网IP>:8000'
 
@@ -28,7 +51,8 @@ async function saveAndRetry() {
   status.value = ''
   try {
     const saved = setApiBaseUrl(draft.value)
-    currentBase.value = saved
+    currentBase.value = getApiBaseUrl()
+    currentSource.value = getApiBaseSource()
     draft.value = saved
     status.value = '已保存，正在重试连接…'
     await probeBackend()
@@ -44,13 +68,16 @@ async function restoreDefault() {
   error.value = ''
   status.value = ''
   clearApiBaseUrl()
-  currentBase.value = ''
+  currentBase.value = getApiBaseUrl()
+  currentSource.value = getApiBaseSource()
   draft.value = ''
-  status.value = '已恢复同源，正在重试连接…'
+  const fallbackName =
+    currentSource.value === 'built-in' ? '内置默认地址' : '同源'
+  status.value = `已恢复${fallbackName}，正在重试连接…`
   await probeBackend()
   status.value = demoState.demoMode
-    ? '同源连接失败，仍处于演示模式。'
-    : '同源连接成功。'
+    ? `${fallbackName}连接失败，仍处于演示模式。`
+    : `${fallbackName}连接成功。`
 }
 </script>
 

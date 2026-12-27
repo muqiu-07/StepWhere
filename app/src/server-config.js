@@ -3,12 +3,38 @@ export const API_BASE_KEY = 'stepwhere_api_base'
 const BASE_URL_PATTERN =
   /^(https?):\/\/(\[[0-9a-f:]+\]|[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?)(?::(\d{1,5}))?$/i
 
-export function getApiBaseUrl() {
+function normalizeDefaultBase(raw) {
+  return String(raw ?? '').trim().replace(/\/+$/, '')
+}
+
+const BUILT_IN_API_BASE = normalizeDefaultBase(
+  import.meta.env.VITE_DEFAULT_API_BASE,
+)
+
+function getManualApiBaseUrl() {
   try {
     return localStorage.getItem(API_BASE_KEY) || ''
   } catch {
     return ''
   }
+}
+
+export function getBuiltInApiBaseUrl() {
+  return BUILT_IN_API_BASE
+}
+
+export function getApiBaseSource() {
+  if (getManualApiBaseUrl()) {
+    return 'manual'
+  }
+  if (BUILT_IN_API_BASE) {
+    return 'built-in'
+  }
+  return 'same-origin'
+}
+
+export function getApiBaseUrl() {
+  return getManualApiBaseUrl() || BUILT_IN_API_BASE || ''
 }
 
 export function setApiBaseUrl(raw) {

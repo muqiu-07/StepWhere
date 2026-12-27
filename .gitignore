@@ -19,3 +19,5 @@ keystore.properties
 *.keystore
 signing/
 app/android/app/release/
+# 公网 Compose 运行数据与备份不进入仓库
+/data/

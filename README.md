@@ -37,6 +37,51 @@ npm.cmd run dev            # http://127.0.0.1:5173
 - 离线评测：`.venv/Scripts/python.exe eval/harness/run.py`（local）；`--mode model` 需要 key。
 - 手机端：安装 `StepWhere-release.apk`，无后端时自动进入只读演示模式；需要完整诊断时在「服务器地址」填入同一 Wi-Fi 下电脑的 `http://<电脑IP>:8000`（演示用明文 HTTP，正式部署应改 HTTPS）。
 
+## 公网部署（Compose）
+
+仓库提供多阶段 `Dockerfile`、`docker-compose.yml`、`Caddyfile` 和 `scripts/deploy/README.md`：Node 阶段构建前端，Python 阶段同源托管 `app/dist` 与 API；Caddy 接收 80/443 并反向代理内部 `api:8000`，API 不向宿主机直接发布端口。
+
+```powershell
+Copy-Item .env.example .env
+# 编辑 .env，替换 STEPWHERE_DOMAIN 和可选 DEEPSEEK_API_KEY
+docker compose up -d --build
+docker compose ps
+```
+
+部署前检查 `scripts/deploy/README.md` 中的防火墙、DNS、HTTPS、备份与回滚步骤。仓库开发环境没有 Docker，因此当前只完成部署文件的静态核对；**Docker 构建未验证：本机无 docker 命令**。真实域名、TLS 证书签发、公网访问和 4G 手机验收均未执行。
+
+常用环境变量：
+
+| 变量 | 默认/示例 | 说明 |
+|---|---|---|
+| `STEPWHERE_MODEL_MODE` | `auto` | `off` 强制本地规则，`auto/on` 仍需进程中有 `DEEPSEEK_API_KEY` |
+| `STEPWHERE_STATIC_DIR` | Docker 中 `/app/web` | 后端同源托管的构建后前端目录 |
+| `STEPWHERE_PRACTICE_FILE` | 未设置 | 显式指向演练题库时才 seed `case_901–910` |
+| `STEPWHERE_CORS_ORIGINS` | 开发默认两个 5173 来源 | 逗号分隔的允许来源；`*` 仅用于受控演示 |
+| `STEPWHERE_RATE_LIMIT_PER_MIN` | `30` | 每来源 IP 每分钟令牌桶配额，`0` 关闭 |
+| `STEPWHERE_DAILY_DIAGNOSE_LIMIT` | `1000` | 全进程每日 diagnose/retry 上限，`0` 关闭 |
+| `VITE_DEFAULT_API_BASE` | 空 | 前端构建时可选内置 API 地址；不设置时保持同源 |
+| `DEEPSEEK_API_KEY` | 空 | 仅从进程环境读取，不写入仓库或日志 |
+
+需要给 Web 构建设置内置 API 地址时，只能使用占位示例替换成实际地址：
+
+```powershell
+$env:VITE_DEFAULT_API_BASE = 'https://api.example.com'
+cd app
+npm.cmd run build
+Remove-Item Env:VITE_DEFAULT_API_BASE
+```
+
+手动在页面保存的服务器地址仍优先于内置默认；点“恢复默认”会回到内置默认，未配置该构建变量时则回到同源。
+
+导出本地 hint 样本供材料评分：
+
+```powershell
+.venv\Scripts\python.exe scripts\export_hint_samples.py
+```
+
+脚本只走既有 local 引擎并写 `docs/reviews/codex/r17-hint-samples.md`；输出不是金标、不是评测结论，也不证明 hint 质量通过。
+
 ## 离线演练
 
 - 面向无外网、无 Python/Node、无模型 key 的 Windows，可解压 `StepWhere-Offline-win64.zip` 后双击 `StepWhere-Offline.exe`。启动器只监听本机，默认用本地规则与 `case_901`–`case_910` 十道演练题，数据库放在 `%LOCALAPPDATA%\StepWhere-Offline\`。
