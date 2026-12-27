@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 |---|---|
 | 版本 | v1.0 |
-| 状态 | 已冻结（2026-12-21）；CR-0007 已落盘；CR-0008 已批准（预批准，实现待 R17 验收） |
+| 状态 | 已冻结（2026-12-21）；CR-0007 已落盘；CR-0008 已落盘 |
 | 写入者 | DS |
 | 会签 | CODEX（已会签：`docs/reviews/codex/feasibility.md`） |
 | 依赖 | `docs/COLLAB.md` v1.0、`docs/contracts/data_model.md` v1.0 |
@@ -76,7 +76,7 @@ StepWhere 要让学习者完成一条可追溯的学习闭环：
 
 **离线演练包（CR-0007，已实现（v1.2.0，R16））**：在无外网、无域名、无 key 条件下用本地规则和本机演练库练习既有 10 题，后端同源托管前端并提供 /practice 四步；练习记录仅存本机、可在题库页清空，不写入 `eval/**`、不计入任何评测报告。正式演示仍用在线版。**离线演练包（v1.2.0）为交付体验，不构成猜想证据。**
 
-**公网部署与加固（CR-0008，已批准（预批准），实现待 R17 验收）**：Dockerfile / docker-compose.yml / Caddyfile 与 `scripts/deploy/README.md` 部署件、按来源 IP 限流与每日诊断上限、`VITE_DEFAULT_API_BASE` 默认地址和 hint 样本导出由 CODEX 按 CR-0008 实现；不改变七步主链、7 个对象、状态机、指标与冻结 Prompt，当前不写成已实现或公网通过。
+**公网部署与加固（CR-0008，已实现（v1.2.0，R17））**：Dockerfile / docker-compose.yml / Caddyfile 与 `scripts/deploy/README.md` 部署件、按来源 IP 限流与每日诊断上限、`VITE_DEFAULT_API_BASE` 默认地址和 hint 样本导出已按 CR-0008 落盘；不改变七步主链、7 个对象、状态机、指标与冻结 Prompt。**Docker 构建未验证（本机无 docker），公网 HTTPS、域名/TLS 与 4G 手机未验证；部署件、限流、默认地址与样例只作交付与运维能力，不计证据。**
 
 ## 3. 七步链路
 
@@ -265,14 +265,14 @@ StepWhere 要让学习者完成一条可追溯的学习闭环：
 | 94 | `docs/materials/loop-and-architecture.md` | DS | P3 | 否 | 本步已创建（R17） |
 | 95 | `docs/materials/differentiation.md` | DS | P3 | 否 | 本步已创建（R17） |
 | 96 | `docs/materials/engineering-evidence.md` | DS | P3 | 否 | 本步已创建（R17） |
-| 97 | `Dockerfile` | CODEX | P3 | 否 | 待 R17 落盘 |
-| 98 | `docker-compose.yml` | CODEX | P3 | 否 | 待 R17 落盘 |
-| 99 | `Caddyfile` | CODEX | P3 | 否 | 待 R17 落盘 |
-| 100 | `scripts/deploy/README.md` | CODEX | P3 | 否 | 待 R17 落盘 |
-| 101 | `server/guard.py` | CODEX | P3 | 否 | 待 R17 落盘 |
-| 102 | `scripts/export_hint_samples.py` | CODEX | P3 | 否 | 待 R17 落盘 |
-| 103 | `docs/reviews/codex/r17-hint-samples.md` | CODEX | P3 | 否 | 待 R17 生成 |
-| 104 | `docs/reviews/codex/r17-online-hardening-report.md` | CODEX | P3 | 否 | 待 R17 落盘 |
+| 97 | `Dockerfile` | CODEX | P3 | 否 | 已落盘（R17，18dbed5） |
+| 98 | `docker-compose.yml` | CODEX | P3 | 否 | 已落盘（R17，18dbed5） |
+| 99 | `Caddyfile` | CODEX | P3 | 否 | 已落盘（R17，18dbed5） |
+| 100 | `scripts/deploy/README.md` | CODEX | P3 | 否 | 已落盘（R17，18dbed5） |
+| 101 | `server/guard.py` | CODEX | P3 | 否 | 已落盘（R17，18dbed5） |
+| 102 | `scripts/export_hint_samples.py` | CODEX | P3 | 否 | 已落盘（R17，18dbed5） |
+| 103 | `docs/reviews/codex/r17-hint-samples.md` | CODEX | P3 | 否 | 已落盘（R17，18dbed5） |
+| 104 | `docs/reviews/codex/r17-online-hardening-report.md` | CODEX | P3 | 否 | 已落盘（R17，18dbed5） |
 
 生成物说明：`app/android/**` 由 Capacitor 生成，整体归 CODEX，不逐文件纳入本表；`app/package-lock.json` 由 npm 生成，归 CODEX；运行时 SQLite 文件不入库（具体位置与忽略规则待 CODEX 会签）。
 
