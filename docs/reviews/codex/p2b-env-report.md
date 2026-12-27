@@ -30,7 +30,7 @@ ANDROID_HOME=
 ANDROID_SDK_ROOT=
 ```
 
-构建工具位于已知绝对路径 `D:\JDK` 与 `C:\Users\hopeautumn\.cache\android-sdk`；后续可联网构建时应显式注入环境变量。
+构建工具位于已知绝对路径 `D:\JDK` 与 `C:\Users\<user>\.cache\android-sdk`；后续可联网构建时应显式注入环境变量。
 
 SDK 组件核对：
 

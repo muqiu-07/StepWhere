@@ -209,7 +209,7 @@ harness 直接调用引擎，不经过请求中间件，结果保持不变。
 真实输出：
 
 ```text
-exported 13 local hint samples to C:\Users\hopeautumn\Desktop\StepWhere\docs\reviews\codex\r17-hint-samples.md
+exported 13 local hint samples to <repo>\docs\reviews\codex\r17-hint-samples.md
 ```
 
 校验结果：

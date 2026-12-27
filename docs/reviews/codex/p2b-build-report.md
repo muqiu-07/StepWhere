@@ -27,7 +27,7 @@ Node.js v24.22.0
 npm 11.19.1
 java version "21.0.12.1" 2026-08-18 LTS
 JAVA_HOME=D:\JDK（仅在构建命令内显式注入）
-ANDROID_HOME=ANDROID_SDK_ROOT=C:\Users\hopeautumn\.cache\android-sdk（仅命令内注入）
+ANDROID_HOME=ANDROID_SDK_ROOT=C:\Users\<user>\.cache\android-sdk（仅命令内注入）
 ```
 
 SDK：
@@ -130,7 +130,7 @@ GRADLE_EXIT=1
 DURATION_MS=278
 ```
 
-随后显式设置 `GRADLE_USER_HOME=C:\Users\hopeautumn\.gradle`。wrapper 尝试下载时被系统拒绝：
+随后显式设置 `GRADLE_USER_HOME=C:\Users\<user>\.gradle`。wrapper 尝试下载时被系统拒绝：
 
 ```text
 Downloading https://services.gradle.org/distributions/gradle-8.11.1-all.zip
@@ -194,7 +194,7 @@ A problem occurred configuring root project 'android'.
    > Could not resolve com.android.tools.build:gradle:8.7.2.
      Required by: root project :
       > Could not resolve com.android.tools.build:gradle:8.7.2.
-         > [Incubating] Problems report is available at: file:///C:/Users/hopeautumn/Desktop/StepWhere/app/android/build/reports/problems/problems-report.html
+         > [Incubating] Problems report is available at: file:///<repo>/app/android/build/reports/problems/problems-report.html
 Could not get resource 'https://maven.aliyun.com/repository/google/com/android/tools/build/gradle/8.7.2/gradle-8.7.2.pom'.
             > Could not GET 'https://maven.aliyun.com/repository/google/com/android/tools/build/gradle/8.7.2/gradle-8.7.2.pom'.
                > Got socket exception during request. It might be caused by SSL misconfiguration
@@ -317,8 +317,8 @@ CODEX 侧 Gradle 被沙箱网络权限阻断（`Permission denied: getsockopt`�
 
 ```text
 cd app/android
-JAVA_HOME=D:/JDK ANDROID_HOME=ANDROID_SDK_ROOT=C:/Users/hopeautumn/.cache/android-sdk \
-  C:/Users/hopeautumn/.gradle/wrapper/dists/gradle-8.13-bin/5xuhj0ry160q40clulazy9h7d/gradle-8.13/bin/gradle.bat \
+JAVA_HOME=D:/JDK ANDROID_HOME=ANDROID_SDK_ROOT=C:/Users/<user>/.cache/android-sdk \
+  C:/Users/<user>/.gradle/wrapper/dists/gradle-8.13-bin/5xuhj0ry160q40clulazy9h7d/gradle-8.13/bin/gradle.bat \
   assembleDebug --no-daemon --console=plain
 
 BUILD SUCCESSFUL in 3m 51s
@@ -530,3 +530,5 @@ k 命中率：8/13 = 61.54%
 - 已复制到 `D:\WorkBuddy\2026-12-20-17-22-35\StepWhere-debug.apk`（4,236,424 字节，sha256 78ca26cd…5494）。
 - **v1.0.7 真机复测（用户截图，2026-12-22 13:27，OPPO R11 / MIUI 12.5.1 / Android 10 / Android System WebView）**：横幅在顶部且「可追溯的学习诊断」完整露出（不再被遮）；「重试连接」按钮浅底深字可读；五个 tab 均可切（用户确认「5个tab都可切」）；采集页只读示例与步骤链正常。→ v1.0.7 两处 UI 修正与 v1.0.6 演示模式可切 tab 均在真机生效；真机在线模式仍未测。
 - harness 不涉及（仅 CSS/版本号改动）。
+
+> 验收脱敏（WorkBuddy，2026-12-27）：本文件命令输出中的本机用户目录已替换为 `<user>` / `<repo>` 占位符，数字与结论未改。
