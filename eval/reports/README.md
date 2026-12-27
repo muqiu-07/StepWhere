@@ -22,6 +22,8 @@
 
 `p0-user-trial-protocol.md` 为 P0 第 3 项（4.4 定性小验证）操作手册，不含结果；执行回填后另写 `p0-user-trial-results.md`。
 
+`p0-user-trial-simulated.md` 为 AI 机械生成的合成占位数据（非真人、非证据、不计入任何指标与 4.4/4.5），仅演示记录结构，待真人执行后以 p0-user-trial-results.md 为准。
+
 ## 生成与复现
 
 DS 从仓库根目录运行 harness，把实际输出整段保留在报告开头：
