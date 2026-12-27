@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>StepWhere · 高数订正工作台（单页交互原型）</title>
+<style>
+  :root {
+    --bg: #f6f3ec;
+    --bg-soft: #efeae0;
+    --card: #fffdf9;
+    --ink: #1c2520;
+    --ink-2: #4a544e;
+    --ink-3: #7a837c;
+    --line: #e3ddd0;
+    --green: #1f5b46;
+    --green-deep: #164536;
+    --green-soft: #e4efe8;
+    --amber: #c98a2e;
+    --amber-soft: #fbf0dc;
+    --red: #a4483c;
+    --red-soft: #f7e6e2;
+    --radius: 18px;
+    --shadow: 0 18px 44px -24px rgb(28 37 32 / 30%);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  textarea, input { font: inherit; color: inherit; }
+
+  /* top bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 22px;
+    background: rgb(246 243 236 / 92%);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .mark {
+    width: 36px; height: 36px; flex: 0 0 36px;
+    display: grid; place-items: center;
+    border-radius: 11px;
+    background: var(--green);
+    color: #fffdf9;
+    font-family: var(--serif);
+    font-size: 19px; font-weight: 700;
+    box-shadow: 0 6px 14px -8px rgb(31 91 70 / 70%);
+  }
+  .brand strong { display: block; font-size: 16px; letter-spacing: 0.2px; }
+  .brand small { display: block; color: var(--ink-3); font-size: 12px; margin-top: -2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top-right { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 12px; border-radius: 999px; font-size: 12px;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+  .ghost {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink-2);
+    padding: 7px 14px; border-radius: 999px; font-size: 13px;
+    transition: border-color .15s, background .15s;
+  }
+  .ghost:hover { border-color: var(--green); color: var(--green); }
+
+  /* layout */
+  .layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr) 280px;
+    gap: 22px;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 26px 22px 60px;
+    align-items: start;
+  }
+
+  /* rail */
+  .rail { position: sticky; top: 84px; }
+  .rail-title { margin: 2px 0 12px; font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--ink-3); }
+  .rail-title span { color: var(--green); }
+  #stepper { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .step-btn {
+    width: 100%; display: flex; align-items: flex-start; gap: 11px; text-align: left;
+    padding: 10px 11px; border-radius: 13px; border: 1px solid transparent; background: transparent;
+    transition: background .15s, border-color .15s;
+  }
+  .step-btn:hover { background: var(--bg-soft); }
+  .step-btn .num {
+    flex: 0 0 26px; width: 26px; height: 26px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 12px; font-weight: 600;
+    border: 1px solid var(--line); color: var(--ink-3); background: var(--card);
+    margin-top: 1px;
+  }
+  .step-btn .txt strong { display: block; font-size: 14px; font-weight: 600; }
+  .step-btn .txt small { display: block; color: var(--ink-3); font-size: 12px; line-height: 1.4; }
+  .step-btn[disabled] { opacity: .45; cursor: not-allowed; }
+  .step-btn[disabled]:hover { background: transparent; }
+  .step-btn.current { background: var(--card); border-color: var(--line); box-shadow: 0 10px 26px -22px rgb(28 37 32 / 45%); }
+  .step-btn.current .num { background: var(--green); border-color: var(--green); color: #fffdf9; }
+  .step-btn.current .txt strong { color: var(--green-deep); }
+  .step-btn.done .num { background: var(--green-soft); border-color: transparent; color: var(--green); font-size: 0; }
+  .step-btn.done .num::after { content: "✓"; font-size: 13px; }
+  .rail-note {
+    margin-top: 18px; padding: 12px 13px; border-radius: 13px;
+    background: var(--card); border: 1px dashed var(--line);
+    color: var(--ink-2); font-size: 12.5px; line-height: 1.7;
+  }
+
+  /* stage panels */
+  .stage { min-width: 0; }
+  .panel {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 30px 32px 28px;
+    box-shadow: var(--shadow);
+  }
+  .panel.active { display: block; }
+  .eyebrow {
+    margin: 0 0 8px; font-size: 12px; letter-spacing: 1.4px;
+    color: var(--green); font-weight: 600;
+  }
+  h2 { font-family: var(--serif); font-size: 26px; line-height: 1.35; margin: 0 0 8px; letter-spacing: 0.3px; font-weight: 700; }
+  .sub { margin: 0 0 20px; color: var(--ink-2); font-size: 14.5px; }
+  .muted { color: var(--ink-3); font-size: 12.5px; }
+  .math sup { font-size: .72em; }
+
+  /* inputs */
+  textarea, .step-input {
+    width: 100%; border: 1px solid var(--line); border-radius: 13px;
+    background: #fff; padding: 12px 14px; line-height: 1.7; color: var(--ink);
+    resize: vertical; outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  textarea:focus, .step-input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgb(31 91 70 / 12%); }
+  #rawInput { min-height: 150px; font-size: 15px; }
+
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 20px; }
+  .primary {
+    border: none; border-radius: 999px; padding: 10px 22px;
+    background: var(--green); color: #fffdf9; font-weight: 600; font-size: 14px;
+    transition: background .15s, transform .1s;
+  }
+  .primary:hover { background: var(--green-deep); }
+  .primary:active { transform: translateY(1px); }
+  .primary[disabled] { background: #a9b6ae; cursor: not-allowed; }
+  .link-btn { border: none; background: none; color: var(--green); padding: 8px 4px; font-size: 13.5px; text-decoration: underline; text-underline-offset: 3px; }
+  .link-btn:hover { color: var(--green-deep); }
+
+  /* step list */
+  .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .step-row {
+    display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px;
+    align-items: start;
+    padding: 11px 13px; border-radius: 13px; border: 1px solid var(--line);
+    background: #fff;
+  }
+  .step-row .seq {
+    width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
+    background: var(--bg-soft); color: var(--ink-2); font-weight: 600; font-size: 13px;
+  }
+  .step-row .body { min-width: 0; }
+  .step-row .view { white-space: pre-wrap; word-break: break-word; font-size: 14.5px; }
+  .step-row .row-tools { display: flex; gap: 6px; margin-top: 6px; }
+  .mini {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink-2);
+    border-radius: 999px; padding: 3px 10px; font-size: 12px;
+  }
+  .mini:hover { border-color: var(--green); color: var(--green); }
+  .step-row.locked { background: var(--bg-soft); border-style: dashed; }
+  .step-row.locked .seq { background: var(--green-soft); color: var(--green); }
+  .step-row.locked .lock {
+    display: inline-block; margin-left: 6px; font-size: 11px; color: var(--ink-3);
+    border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; background: var(--card);
+  }
+  .step-row .step-input { padding: 9px 11px; font-size: 14.5px; }
+
+  /* guess chips */
+  .guess-row { display: flex; flex-wrap: wrap; gap: 9px; margin: 4px 0 6px; }
+  .guess-chip {
+    min-width: 46px; height: 46px; padding: 0 14px; border-radius: 999px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink-2);
+    font-weight: 600; font-size: 14px; transition: all .15s;
+  }
+  .guess-chip:hover { border-color: var(--amber); color: var(--amber); }
+  .guess-chip.selected { background: var(--amber-soft); border-color: var(--amber); color: #7c5316; }
+  .guess-chip.right { background: var(--green-soft); border-color: var(--green); color: var(--green-deep); }
+  .guess-chip.wrong { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+
+  /* diagnosis result */
+  .result {
+    margin-top: 18px; padding: 18px 20px; border-radius: 15px;
+    border: 1px solid var(--line); background: #fff;
+  }
+  .result.ok { border-color: #c9dccf; background: #f6faf7; }
+  .result.bad { border-color: #efcfc9; background: #fcf5f3; }
+  .k-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+  .k-num { font-family: var(--serif); font-size: 34px; font-weight: 700; color: var(--green-deep); line-height: 1.1; }
+  .k-num.bad { color: var(--red); }
+  .tag {
+    display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: var(--amber-soft); color: #7c5316;
+  }
+  .tag.green { background: var(--green-soft); color: var(--green-deep); }
+  .tag.red { background: var(--red-soft); color: var(--red); }
+  .evidence { margin: 12px 0 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.7; }
+  .compare { margin-top: 10px; font-size: 13px; color: var(--ink-3); }
+  .compare strong { color: var(--ink); }
+
+  /* hint */
+  .hint-card {
+    border-radius: 15px; border: 1px solid var(--line); background: #fff;
+    padding: 18px 20px; position: relative; overflow: hidden;
+  }
+  .hint-card::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--green);
+  }
+  .hint-card p { margin: 0; font-size: 15.5px; line-height: 1.75; }
+  .hint-badge { display: inline-block; margin-top: 12px; font-size: 12px; color: var(--green-deep); background: var(--green-soft); border-radius: 999px; padding: 2px 11px; }
+  .concept {
+    margin-top: 14px; padding: 14px 16px; border-radius: 13px;
+    border: 1px solid var(--line); background: var(--bg-soft);
+  }
+  .concept-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .concept-head strong { font-size: 14px; }
+  .concept p { margin: 6px 0 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.7; }
+  .concept .close { border: none; background: none; color: var(--ink-3); font-size: 12.5px; text-decoration: underline; }
+  .concept-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 13px; }
+  .concept-chips span { font-size: 12.5px; color: var(--ink-3); }
+  .chip-btn {
+    border: 1px solid var(--line); background: #fff; color: var(--ink-2);
+    border-radius: 999px; padding: 4px 13px; font-size: 12.5px;
+  }
+  .chip-btn:hover, .chip-btn[aria-expanded="true"] { border-color: var(--green); color: var(--green); background: var(--green-soft); }
+  .note-line { margin: 14px 0 0; font-size: 13px; color: var(--ink-3); }
+  .ref-steps { margin: 10px 0 0; padding: 0 0 0 18px; color: var(--ink-2); font-size: 13.5px; line-height: 1.75; }
+  details.ref { margin-top: 12px; }
+  details.ref summary { cursor: pointer; color: var(--green); font-size: 13.5px; }
+
+  /* side cards */
+  .side { position: sticky; top: 84px; display: flex; flex-direction: column; gap: 14px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 17px;
+  }
+  .card h3 { margin: 0 0 10px; font-family: var(--serif); font-size: 15px; letter-spacing: .3px; }
+  .rec-row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px dashed var(--line); font-size: 13px; }
+  .rec-row:first-of-type { border-top: none; }
+  .rec-row span { color: var(--ink-3); flex: 0 0 auto; }
+  .rec-row strong { font-weight: 600; text-align: right; }
+  .rec-row strong.empty { color: var(--ink-3); font-weight: 400; }
+  .legend-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; font-size: 12.5px; color: var(--ink-2); }
+  .legend-list li { display: flex; align-items: center; gap: 7px; }
+  .legend-list i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .boundary { font-size: 12px; color: var(--ink-3); line-height: 1.7; }
+
+  /* mobile */
+  @media (max-width: 1040px) {
+    .layout { grid-template-columns: 220px minmax(0, 1fr); }
+    .side { grid-column: 1 / -1; position: static; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    .topbar { padding: 10px 14px; }
+    .brand small { display: none; }
+    .pill { display: none; }
+    .layout { display: block; padding: 14px 14px 48px; }
+    .rail { position: static; margin-bottom: 14px; }
+    .rail-title { margin: 4px 0 8px; }
+    #stepper { flex-direction: row; overflow-x: auto; gap: 8px; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+    #stepper li { flex: 0 0 auto; }
+    .step-btn { padding: 7px 11px 7px 8px; border: 1px solid var(--line); background: var(--card); border-radius: 999px; align-items: center; }
+    .step-btn .txt small { display: none; }
+    .step-btn .num { margin-top: 0; width: 23px; height: 23px; flex-basis: 23px; }
+    .step-btn.current { background: var(--green-soft); border-color: var(--green); box-shadow: none; }
+    .step-btn.current .txt strong { color: var(--green-deep); }
+    .step-btn.done .num { font-size: 0; }
+    .step-btn.done .num::after { font-size: 12px; }
+    .rail-note { display: none; }
+    .panel { padding: 20px 17px 18px; border-radius: 16px; }
+    h2 { font-size: 22px; }
+    .side { margin-top: 14px; display: flex; flex-direction: column; }
+    .k-num { font-size: 28px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .panel.active { animation: none; }
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div style="background:#fbf0dc;color:#5a4315;border-bottom:1px solid #e3ddd0;padding:8px 14px;font-size:13px;line-height:1.5;font-family:inherit;text-align:center">
+  <b>演示原型 · 演示数据 · 非真实诊断</b>　本页只使用内置演示题数据，不连接后端与模型；正式体验请安装 Android 应用或使用离线演练包。<a href="index.html" style="color:#1f5b46;font-weight:650">← 返回 StepWhere 首页</a>
+</div>
+<header class="topbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">步</span>
+    <div>
+      <strong>StepWhere</strong>
+      <small>高数订正工作台 · 单页交互原型</small>
+    </div>
+  </div>
+  <div class="top-right">
+    <span class="pill"><i class="dot" aria-hidden="true"></i>演示数据 · 不写库</span>
+    <button type="button" class="ghost" id="restartBtn">重新开始</button>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="rail" aria-label="订正流程">
+    <p class="rail-title">订正流程 <span>· 五拍</span></p>
+    <ol id="stepper">
+      <li><button type="button" class="step-btn" data-goto="1"><span class="num">1</span><span class="txt"><strong>贴入推导</strong><small>一行一步贴进来</small></span></button></li>
+      <li><button type="button" class="step-btn" data-goto="2"><span class="num">2</span><span class="txt"><strong>校对切分</strong><small>机器切、你来校</small></span></button></li>
+      <li><button type="button" class="step-btn" data-goto="3"><span class="num">3</span><span class="txt"><strong>定位首错</strong><small>先猜，再揭晓</small></span></button></li>
+      <li><button type="button" class="step-btn" data-goto="4"><span class="num">4</span><span class="txt"><strong>最小提示</strong><small>只针对第 k 步</small></span></button></li>
+      <li><button type="button" class="step-btn" data-goto="5"><span class="num">5</span><span class="txt"><strong>重写验证</strong><small>k 之前锁住</small></span></button></li>
+    </ol>
+    <div class="rail-note">机器切、你来校；机器定位、你来改；系统只判重写结果，不替你写。</div>
+  </aside>
+
+  <section class="stage" aria-live="polite">
+    <!-- 1 -->
+    <article class="panel" data-panel="1">
+      <p class="eyebrow">第 1 拍 · 贴入推导</p>
+      <h2>把你的解题过程贴进来</h2>
+      <p class="sub">一行一步，不用整理格式。下面已放好 StepWhere 的演示题 <strong>case_001</strong>（求极限），也可以自己改。</p>
+      <label for="rawInput" class="muted">题干（演示）：求极限：当 x→0 时，(sin x - x) / x^3 的值。</label>
+      <textarea id="rawInput" spellcheck="false" aria-label="输入解题步骤"></textarea>
+      <div class="actions">
+        <button type="button" class="primary" id="toStep2">切成步骤 →</button>
+        <button type="button" class="ghost" id="fillDemo">填入示例错例</button>
+        <span class="muted">切错了没关系，下一步可以逐行改。</span>
+      </div>
+    </article>
+
+    <!-- 2 -->
+    <article class="panel" data-panel="2">
+      <p class="eyebrow">第 2 拍 · 校对切分</p>
+      <h2>核对切分结果</h2>
+      <p class="sub">机器切、你来校。可以改任意一行的文字，也可以删除或插入一行。</p>
+      <ol class="steps" id="stepList"></ol>
+      <div class="actions">
+        <button type="button" class="primary" id="toStep3">确认切分，开始定位 →</button>
+        <button type="button" class="ghost" data-goto="1">上一步</button>
+        <button type="button" class="link-btn" id="addStepRow">＋ 插入一行</button>
+      </div>
+    </article>
+
+    <!-- 3 -->
+    <article class="panel" data-panel="3">
+      <p class="eyebrow">第 3 拍 · 定位首错</p>
+      <h2>先猜：你从第几步开始错？</h2>
+      <p class="sub">猜错也没关系——先押一个自己的判断，再看系统定位到哪一步。</p>
+      <div class="guess-row" id="guessRow" role="group" aria-label="猜测首错步骤"></div>
+      <div class="actions">
+        <button type="button" class="primary" id="revealBtn" disabled>揭晓诊断</button>
+        <button type="button" class="link-btn" id="skipGuess">跳过猜测</button>
+        <button type="button" class="ghost" data-goto="2">上一步</button>
+      </div>
+      <div class="result ok" id="diagnosisBox" hidden>
+        <div class="k-line">
+          <span class="k-num" id="kNum">2</span>
+          <span><strong>从第 2 步开始错</strong></span>
+          <span class="tag" id="typeTag">概念</span>
+        </div>
+        <p class="evidence" id="evidenceText"></p>
+        <p class="compare" id="compareText"></p>
+        <div class="actions" style="margin-top:14px">
+          <button type="button" class="primary" id="toStep4">看第 2 步的最小提示 →</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- 4 -->
+    <article class="panel" data-panel="4">
+      <p class="eyebrow">第 4 拍 · 最小提示</p>
+      <h2>只给你第 2 步的那一句</h2>
+      <p class="sub">不写正确表达式，也不给最终答案——改还是你自己的事。</p>
+      <div class="hint-card">
+        <p class="math" id="hintText"></p>
+        <span class="hint-badge">只针对第 2 步</span>
+      </div>
+      <div class="concept" id="conceptBox" hidden>
+        <div class="concept-head">
+          <strong>等价无穷小</strong>
+          <button type="button" class="close" id="closeConcept">收起</button>
+        </div>
+        <p><strong>一句话：</strong>同一极限过程中，两个无穷小的比值趋于 1。</p>
+        <p><strong>适用条件：</strong>通常只在乘除因子中替换；加减项、不同极限过程或余项未知时不能直接替换。</p>
+        <p><strong>自查例：</strong>x→0 时 e<sup>2x</sup>−1 与 2x 可作等价替换用于乘除；若把两者相减后直接判为 0，就漏掉了高阶余项。</p>
+      </div>
+      <div class="concept-chips">
+        <span>相关概念：</span>
+        <button type="button" class="chip-btn" id="conceptChip" aria-expanded="false">等价无穷小</button>
+      </div>
+      <p class="note-line">概念小卡只解释术语，不提供本题答案，不计入评测。</p>
+      <div class="actions">
+        <button type="button" class="primary" id="toStep5">去重写第 2 步 →</button>
+        <button type="button" class="ghost" data-goto="3">上一步</button>
+      </div>
+    </article>
+
+    <!-- 5 -->
+    <article class="panel" data-panel="5">
+      <p class="eyebrow">第 5 拍 · 重写验证</p>
+      <h2>第 2 步之前锁住，从第 2 步开始改</h2>
+      <p class="sub">第 1 步已锁定只读；修改第 2 步（及之后）再提交验证。系统只判对错，不替你写。</p>
+      <ol class="steps" id="rewriteList"></ol>
+      <div class="actions">
+        <button type="button" class="primary" id="verifyBtn">提交验证</button>
+        <button type="button" class="ghost" data-goto="4">回看提示</button>
+        <span class="muted">演示判定：第 2 步是否改成用泰勒展开/保留高阶项。</span>
+      </div>
+      <div class="result" id="verifyBox" hidden>
+        <div class="k-line">
+          <span class="k-num" id="vKNum">2</span>
+          <span><strong id="vTitle"></strong></span>
+          <span class="tag" id="vTag"></span>
+        </div>
+        <p class="evidence" id="vEvidence"></p>
+        <details class="ref">
+          <summary>对比参考步骤（先自己改，再对照）</summary>
+          <ol class="ref-steps">
+            <li>原式是 0/0 型未定式。</li>
+            <li>用泰勒展开：sin x = x − x³/6 + o(x³)。</li>
+            <li>代入得原式 = (−x³/6 + o(x³)) / x³。</li>
+            <li>取极限得 −1/6。</li>
+          </ol>
+        </details>
+        <div class="actions" style="margin-top:14px">
+          <button type="button" class="ghost" id="againBtn">再练一次</button>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <aside class="side" aria-label="本次订正记录">
+    <div class="card">
+      <h3>本次订正</h3>
+      <div class="rec-row"><span>题目</span><strong>case_001 · 极限</strong></div>
+      <div class="rec-row"><span>你的猜测</span><strong class="empty" id="recGuess">—</strong></div>
+      <div class="rec-row"><span>系统首错</span><strong class="empty" id="recK">—</strong></div>
+      <div class="rec-row"><span>错因类型</span><strong class="empty" id="recType">—</strong></div>
+      <div class="rec-row"><span>重写验证</span><strong class="empty" id="recVerify">—</strong></div>
+    </div>
+    <div class="card">
+      <h3>四类错因</h3>
+      <ul class="legend-list">
+        <li><i style="background:#1f5b46"></i>概念</li>
+        <li><i style="background:#c98a2e"></i>计算</li>
+        <li><i style="background:#4a7fb5"></i>审题</li>
+        <li><i style="background:#8a6bb0"></i>方法</li>
+      </ul>
+    </div>
+    <div class="card boundary">
+      <h3>原型说明</h3>
+      页面只使用 StepWhere 内置演示题 case_001 的预置数据，全部交互在本机完成，不调用后端与模型。正式版走在线诊断或离线演练包；练习记录不计入任何评测。
+    </div>
+  </aside>
+</main>
+
+<script>
+(function () {
+  var DEMO = {
+    raw: [
+      "原式是 0/0 型未定式。",
+      "由等价无穷小 sin x ~ x，直接替换分子中的 sin x。",
+      "代入得原式 = (x - x) / x^3。",
+      "取极限得 0。"
+    ].join("\n"),
+    k: 2,
+    type: "概念",
+    evidence: "第 2 步与参考解不一致：你写的是「由等价无穷小 sin x ~ x，直接替换分子中的 sin x。」；该步依据用错或适用条件不符。",
+    hint: "第 2 步请核对定义或定理的适用条件，逐条确认这一步用了哪一条、前提是否满足。"
+  };
+
+  var state = {
+    step: 1,
+    steps: [],
+    guess: null,
+    skipped: false,
+    revealed: false,
+    verified: null
+  };
+
+  var $ = function (sel) { return document.querySelector(sel); };
+  var $$ = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
+
+  function esc(text) {
+    return String(text).replace(/[&<>"']/g, function (ch) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch];
+    });
+  }
+  function mathHtml(text) {
+    return esc(text)
+      .replace(/\^(-?\d+|\{[^}]+\}|[a-zA-Z])/g, function (m, exp) {
+        return "<sup>" + exp.replace(/[{}]/g, "") + "</sup>";
+      })
+      .replace(/\n/g, "<br>");
+  }
+
+  // ---------- stepper / panels ----------
+  function setStep(step) {
+    state.step = step;
+    $$(".panel").forEach(function (p) {
+      p.classList.toggle("active", Number(p.dataset.panel) === step);
+    });
+    $$(".step-btn").forEach(function (btn) {
+      var n = Number(btn.dataset.goto);
+      btn.classList.toggle("current", n === step);
+      btn.classList.toggle("done", n < step);
+      btn.disabled = n > maxReachable();
+    });
+    if (step === 3) renderGuesses();
+    if (step === 4) renderHint();
+    if (step === 5) renderRewrite();
+    syncRecord();
+    var panel = document.querySelector('.panel[data-panel="' + step + '"]');
+    if (panel) panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  function maxReachable() {
+    if (state.steps.length === 0) return 1;
+    if (!state.revealed && !state.skipped) return 3; // can reach step 3 before reveal
+    if (state.step >= 4 || state.revealed) return 5;
+    return 3;
+  }
+  // override: after steps exist, step 2 is reachable; step 3 always reachable; 4/5 only after diagnose
+  function refreshNav() {
+    $$(".step-btn").forEach(function (btn) {
+      var n = Number(btn.dataset.goto);
+      var ok = n === 1 || (n === 2 && state.steps.length > 0) || (n === 3 && state.steps.length > 0) || (n >= 4 && state.revealed);
+      btn.disabled = !ok;
+    });
+  }
+
+  // ---------- step 1 ----------
+  function fillDemo() {
+    $("#rawInput").value = DEMO.raw;
+  }
+  $("#fillDemo").addEventListener("click", fillDemo);
+
+  function parseRaw() {
+    var lines = $("#rawInput").value.split(/\r?\n/)
+      .map(function (s) { return s.trim(); })
+      .filter(function (s) { return s.length > 0; });
+    state.steps = lines;
+    state.guess = null; state.skipped = false; state.revealed = false; state.verified = null;
+    renderStepList();
+    refreshNav();
+    setStep(2);
+  }
+  $("#toStep2").addEventListener("click", function () {
+    if (!$("#rawInput").value.trim()) { $("#rawInput").focus(); return; }
+    parseRaw();
+  });
+
+  // ---------- step 2 ----------
+  function renderStepList() {
+    var list = $("#stepList");
+    list.innerHTML = "";
+    state.steps.forEach(function (content, i) {
+      var li = document.createElement("li");
+      li.className = "step-row";
+      li.innerHTML =
+        '<span class="seq">' + (i + 1) + '</span>' +
+        '<div class="body">' +
+          '<div class="view math">' + mathHtml(content) + '</div>' +
+          '<div class="row-tools">' +
+            '<button type="button" class="mini edit">编辑</button>' +
+            (state.steps.length > 1 ? '<button type="button" class="mini del">删除</button>' : '') +
+          '</div>' +
+        '</div>';
+      var body = li.querySelector(".body");
+      li.querySelector(".edit").addEventListener("click", function () { openEditor(i, body); });
+      var del = li.querySelector(".del");
+      if (del) del.addEventListener("click", function () {
+        state.steps.splice(i, 1);
+        state.revealed = false; state.guess = null; state.skipped = false;
+        renderStepList(); syncRecord(); refreshNav();
+      });
+      list.appendChild(li);
+    });
+  }
+  function openEditor(i, body) {
+    body.innerHTML =
+      '<textarea class="step-input" rows="2" aria-label="第 ' + (i + 1) + ' 步">' + esc(state.steps[i]) + '</textarea>' +
+      '<div class="row-tools"><button type="button" class="mini save">保存</button></div>';
+    var ta = body.querySelector("textarea");
+    ta.focus();
+    body.querySelector(".save").addEventListener("click", function () {
+      var val = ta.value.trim();
+      if (val) state.steps[i] = val;
+      state.revealed = false; state.guess = null; state.skipped = false;
+      renderStepList(); syncRecord(); refreshNav();
+    });
+  }
+  $("#addStepRow").addEventListener("click", function () {
+    state.steps.push("（新的一行，点编辑后修改）");
+    renderStepList(); refreshNav();
+  });
+  $("#toStep3").addEventListener("click", function () {
+    if (state.steps.length === 0) return;
+    setStep(3);
+  });
+
+  // ---------- step 3 ----------
+  function renderGuesses() {
+    var row = $("#guessRow");
+    row.innerHTML = "";
+    state.steps.forEach(function (_, i) {
+      var n = i + 1;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "guess-chip";
+      b.textContent = "第 " + n + " 步";
+      if (state.guess === n) b.classList.add("selected");
+      b.addEventListener("click", function () {
+        if (state.revealed) return;
+        state.guess = (state.guess === n) ? null : n;
+        state.skipped = false;
+        renderGuesses(); syncRevealBtn();
+      });
+      row.appendChild(b);
+    });
+    syncRevealBtn();
+  }
+  function syncRevealBtn() {
+    $("#revealBtn").disabled = !(state.guess !== null || state.skipped);
+    var box = $("#diagnosisBox");
+    if (!state.revealed) { box.hidden = true; return; }
+    box.hidden = false;
+    var guessText;
+    if (state.guess === null) {
+      guessText = "你跳过了猜测";
+    } else if (state.guess === DEMO.k) {
+      guessText = "你猜 " + state.guess + " 步 · 猜中了";
+    } else {
+      guessText = "你猜 " + state.guess + " 步 · 没猜中";
+    }
+    $("#kNum").textContent = DEMO.k;
+    $("#typeTag").textContent = DEMO.type;
+    $("#evidenceText").textContent = DEMO.evidence;
+    $("#compareText").innerHTML = guessText + " · <strong>系统定位：第 " + DEMO.k + " 步</strong>";
+    // colour guess chips: the true k is marked green, a missed guess is marked red
+    $$(".guess-chip").forEach(function (b, i) {
+      b.classList.remove("selected", "right", "wrong");
+      var n = i + 1;
+      if (n === DEMO.k) b.classList.add("right");
+      else if (state.guess === n) b.classList.add("wrong");
+    });
+    refreshNav();
+  }
+  $("#revealBtn").addEventListener("click", function () {
+    state.revealed = true;
+    renderGuesses(); syncRevealBtn(); syncRecord();
+  });
+  $("#skipGuess").addEventListener("click", function () {
+    state.guess = null; state.skipped = true;
+    renderGuesses(); syncRevealBtn();
+  });
+  $("#toStep4").addEventListener("click", function () { setStep(4); });
+
+  // ---------- step 4 ----------
+  function renderHint() {
+    $("#hintText").innerHTML = mathHtml(DEMO.hint);
+  }
+  var conceptOpen = false;
+  function setConcept(open) {
+    conceptOpen = open;
+    $("#conceptBox").hidden = !open;
+    var chip = $("#conceptChip");
+    chip.setAttribute("aria-expanded", String(open));
+    if (document.activeElement !== chip && !open) chip.focus();
+  }
+  $("#conceptChip").addEventListener("click", function () { setConcept(!conceptOpen); });
+  $("#closeConcept").addEventListener("click", function () { setConcept(false); });
+  $("#toStep5").addEventListener("click", function () { setStep(5); });
+
+  // ---------- step 5 ----------
+  function renderRewrite() {
+    var list = $("#rewriteList");
+    list.innerHTML = "";
+    state.steps.forEach(function (content, i) {
+      var n = i + 1;
+      var li = document.createElement("li");
+      li.className = "step-row" + (n <= DEMO.k - 1 ? " locked" : "");
+      var locked = n <= DEMO.k - 1;
+      if (locked) {
+        li.innerHTML =
+          '<span class="seq">' + n + '</span>' +
+          '<div class="body"><div class="view math">' + mathHtml(content) +
+          ' <span class="lock">已锁定 · 只读</span></div></div>';
+      } else {
+        li.innerHTML =
+          '<span class="seq">' + n + '</span>' +
+          '<div class="body"><textarea class="step-input" rows="2" data-seq="' + n + '" aria-label="重写第 ' + n + ' 步">' + esc(content) + '</textarea></div>';
+        li.querySelector("textarea").addEventListener("input", function () {
+          state.steps[i] = this.value;
+        });
+      }
+      list.appendChild(li);
+    });
+    $("#verifyBox").hidden = true;
+  }
+  function looksFixed(text) {
+    var s = text.replace(/\s+/g, "");
+    return /泰勒|展开|x\^3|x³|x3|o\(x|高阶|1\/6|x−x³\/6/.test(s) || /泰勒|展开|o\(x/.test(text);
+  }
+  $("#verifyBtn").addEventListener("click", function () {
+    var step2 = (state.steps[1] || "").trim();
+    var changed = step2 !== DEMO.raw.split("\n")[1].trim();
+    var ok = changed && looksFixed(step2);
+    state.verified = ok ? "correct" : "incorrect";
+    var box = $("#verifyBox");
+    box.hidden = false;
+    box.className = "result " + (ok ? "ok" : "bad");
+    $("#vKNum").textContent = DEMO.k;
+    $("#vKNum").className = "k-num" + (ok ? "" : " bad");
+    if (ok) {
+      $("#vTitle").textContent = "已修正：第 2 步改对了";
+      $("#vTag").textContent = "重写通过";
+      $("#vTag").className = "tag green";
+      $("#vEvidence").textContent = "第 2 步已不再依赖直接替换：保留高阶项后再代入。可以继续对照参考步骤，或自己再做一遍。";
+    } else {
+      $("#vTitle").textContent = "还没改对：系统仍从第 2 步开始错";
+      $("#vTag").textContent = "重写未通过";
+      $("#vTag").className = "tag red";
+      $("#vEvidence").textContent = changed
+        ? "第 2 步改过了，但还不足以说明该步依据成立——再想想：sin x 与 x 差在哪？能不能只保留一阶？"
+        : "第 2 步还没改。只给提示，不代写：改成能成立的那一步再提交。";
+    }
+    syncRecord();
+  });
+  $("#againBtn").addEventListener("click", restart);
+
+  // ---------- record / restart ----------
+  function syncRecord() {
+    function set(el, text) {
+      el.textContent = text || "—";
+      el.classList.toggle("empty", !text);
+    }
+    set($("#recGuess"), state.guess ? "第 " + state.guess + " 步" + (state.revealed ? (state.guess === DEMO.k ? " · 猜中" : " · 未中") : "") : (state.skipped ? "跳过" : ""));
+    set($("#recK"), state.revealed ? "第 " + DEMO.k + " 步" : "");
+    set($("#recType"), state.revealed ? DEMO.type : "");
+    set($("#recVerify"), state.verified === "correct" ? "已修正" : (state.verified === "incorrect" ? "未通过" : ""));
+  }
+  function restart() {
+    state = { step: 1, steps: [], guess: null, skipped: false, revealed: false, verified: null };
+    setConcept(false);
+    fillDemo();
+    $("#stepList").innerHTML = "";
+    $("#rewriteList").innerHTML = "";
+    $("#diagnosisBox").hidden = true;
+    $("#verifyBox").hidden = true;
+    $("#guessRow").innerHTML = "";
+    refreshNav();
+    setStep(1);
+  }
+  $("#restartBtn").addEventListener("click", restart);
+  $$("[data-goto]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (btn.disabled) return;
+      var n = Number(btn.dataset.goto);
+      if (n === 1 && state.steps.length === 0) { setStep(1); return; }
+      setStep(n);
+    });
+  });
+
+  // nav buttons need disabled state recomputed after each change; wrap setStep to call refreshNav
+  var _setStep = setStep;
+  setStep = function (n) { _setStep(n); refreshNav(); };
+
+  // init
+  fillDemo();
+  refreshNav();
+  setStep(1);
+})();
+</script>
+</body>
+</html>

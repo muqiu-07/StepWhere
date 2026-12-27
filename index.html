@@ -260,7 +260,8 @@
         <h1>别人告诉你答案错了，<br>我们告诉你<em>从第几步开始错</em>。</h1>
         <p class="lead">StepWhere 面向高等数学推导：把你的推导切成有序步骤，定位第一个不成立的步骤 <b>k</b>，只给第 k 步的一条最小提示（不泄题、不给完整解答），再由你自己重写、验证、练变式。</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="downloads/StepWhere-v1.0.12-release.apk" download>下载 Android 安装包 <small>v1.0.12 · 3.2 MB</small></a>
+          <a class="btn btn-primary" href="downloads/StepWhere-v1.2.0-release.apk" download>下载 Android 安装包 <small>v1.2.0 · 3.2 MB</small></a>
+          <a class="btn btn-ghost" href="workbench.html">在线体验 Demo <small>演示数据</small></a>
           <a class="btn btn-ghost" href="https://github.com/muqiu-07/StepWhere" target="_blank" rel="noopener">查看 GitHub 仓库 ↗</a>
         </div>
         <div class="hero-meta">
@@ -332,7 +333,7 @@
       <div class="sec-head">
         <div class="kicker">Screens</div>
         <h2>真实界面截图</h2>
-        <p>以下为在线模式的真实界面（本机后端、演示用 case_001）。手机端连不上后端时会自动进入只读演示模式，五个页面同样可以切换查看。</p>
+        <p>以下为在线模式的真实界面（本机后端、演示用 case_001；截图取自 v1.0.12，主流程五页自该版本起未改版）。手机端连不上后端时会自动进入只读演示模式，五个页面同样可以切换查看。也可以直接打开 <a href="workbench.html" style="color:var(--green);font-weight:650">单页交互 Demo ↗</a>（内置演示数据、不连接后端，非真实诊断）。</p>
       </div>
       <div class="shots">
         <figure class="shot">
@@ -391,6 +392,7 @@
             <li>类型一致率两列分母不同（本地只统计 8 个 k 命中，模型为 13 个），百分数不能直接比较。</li>
             <li>0 / 7 误报不代表真实误报率为 0；016–020 自然错例在本地规则下 0/5，模型单次 5/5。</li>
             <li>学习效果指标（提示后独立重做正确率、7 日留存）与提示不泄题的正式评分<b>尚未评测</b>，以上不是学习效果证据。</li>
+            <li>提示质量目前只有本地规则 13 条的<b>辅助评分</b>（H1 8/13、H2 13/13、H3 9/13，非正式、样本有偏、由项目成员自评）：不能外推到模型提示，也不代表学习效果。</li>
           </ul>
         </div>
       </div>
@@ -408,20 +410,20 @@
         <div class="dl-card">
           <div class="dl-main">
             <div class="dl-info">
-              <span class="ver">最新版本 · v1.0.12（versionCode 12）</span>
-              <h3>StepWhere-release.apk</h3>
+              <span class="ver">最新版本 · v1.2.0（versionCode 14）</span>
+              <h3>StepWhere-release-v1.2.0.apk</h3>
               <p>Android 6.0 及以上 · 约 3.2 MB · 通用包（无需选架构）</p>
-              <a class="btn" href="downloads/StepWhere-v1.0.12-release.apk" download>下载安装包（APK）</a>
+              <a class="btn" href="downloads/StepWhere-v1.2.0-release.apk" download>下载安装包（APK）</a>
               <div class="dl-meta">
-                大小：3,338,026 字节<br>
-                SHA-256：<code>7e8aeda842f09ad576965050997c9027fd44926d3072b1ddc9036ff16f748093</code><br>
+                大小：3,370,274 字节<br>
+                SHA-256：<code>5bb70187b86f7f11a32e7401e1ed104b441f112e6886c1f24595fe0da1c38352</code><br>
                 签名：v1 + v2 校验通过，证书 CN=StepWhere
               </div>
             </div>
             <div class="qr-box">
-              <img src="assets/qr-apk.png" alt="手机扫码直接下载 StepWhere v1.0.12 Android 安装包" width="516" height="516">
+              <img src="assets/qr-apk.png" alt="手机扫码直接下载 StepWhere v1.2.0 Android 安装包" width="516" height="516">
               <b>手机扫码直接下载</b>
-              <span>v1.0.12 · 3.2 MB · 安卓 6.0+</span>
+              <span>v1.2.0 · 3.2 MB · 安卓 6.0+</span>
             </div>
           </div>
           <div class="qr-mobile-tip">你正在用手机访问，直接点上方「下载安装包（APK）」即可。</div>
@@ -430,7 +432,8 @@
           <h3>安装与使用</h3>
           <ol>
             <li>下载 APK 后点击安装；系统提示“未知来源应用”时选择允许（未上架应用商店的正常提示）。</li>
-            <li>直接打开：无后端时自动进入<b>只读演示模式</b>，五个页面（采集/校对/定位/重写/日志）都可切换，采集页可试拍照与相册本机预览。</li>
+            <li>直接打开：无后端时自动进入<b>只读演示模式</b>，五个页面（采集/校对/定位/重写/日志）都可切换，采集页可试拍照与相册本机预览。<br><b>v1.2.0 新增</b>：采集页「自建题」（贴入题干与参考步骤）、提示卡下方「相关概念」小卡、入口「离线演练」（10 道演练题四步闯关，需离线包或已加载演练题库的后端；v1.1.0 起）。</li>
+            <li>没有电脑/不想配后端：使用 <b>Windows 离线演练包</b>（单 exe 同源托管前端，41 MB，解压双击即用，不联网、不需要 key），说明见仓库 <code>docs/offline/quickstart.md</code>；该包约 41 MB，未随本页分发。</li>
             <li>想跑完整诊断：在电脑启动后端（仓库根执行 <code>.venv\Scripts\python.exe -m uvicorn server.main:app --host 0.0.0.0 --port 8000</code>，并设 <code>STEPWHERE_CORS_ORIGINS=*</code>），手机与电脑连同一 Wi-Fi，在 App「服务器地址」填 <code>http://&lt;电脑局域网IP&gt;:8000</code>，点「保存并重试」。</li>
           </ol>
           <div class="tip">局域网演示使用明文 HTTP，仅用于现场联调与演示；正式部署应改为 HTTPS 并关闭明文放行。App 不采集校名、姓名、学号或联系方式，学习记录只挂在匿名 learner_id 下。</div>
@@ -440,7 +443,7 @@
         <img class="share-qr" src="assets/qr-page.png" alt="手机扫码打开 StepWhere 落地页" width="420" height="420">
         <div>
           <h3>分享给朋友</h3>
-          <p>让朋友用手机相机或浏览器扫这个码，打开落地页先看介绍、截图和评测，再点「下载 Android 安装包」；也可以直接扫上方下载卡里的二维码，一步下载 APK。</p>
+          <p>让朋友用手机相机或浏览器扫这个码，打开落地页先看介绍、截图和评测，再点「下载 Android 安装包」；也可以直接扫上方下载卡里的二维码，一步下载 APK。电脑上想先看看交互，可直接打开 <a href="workbench.html" style="color:var(--green);font-weight:650">单页交互 Demo</a>。</p>
           <p class="share-url">https://muqiu-07.github.io/StepWhere/</p>
         </div>
       </div>
@@ -450,7 +453,9 @@
           <table>
             <thead><tr><th>版本</th><th>变化</th></tr></thead>
             <tbody>
-              <tr><td>v1.0.12</td><td>连续指数链（如 a^b^c）保持原文不误渲染；在线顶部「服务器地址」面板可滚动。当前版本。</td></tr>
+              <tr><td>v1.2.0</td><td>离线演练包：Windows 单 exe 同源托管 + 10 道演练题 /practice 四步闯关（本地规则、无外网、无 key）；模型开关与同源静态托管；API 限流与每日上限；可配置默认 API 地址（VITE_DEFAULT_API_BASE）；Docker/Caddy 部署件（本机无 Docker，未验证构建）。当前版本。</td></tr>
+              <tr><td>v1.1.0</td><td>自建订正题（贴入题干与参考步骤，POST /api/cases，case_1001 起，只增不改）；概念小卡（20 个高数术语，提示卡下最多 4 个 chip，离线可读）。</td></tr>
+              <tr><td>v1.0.12</td><td>连续指数链（如 a^b^c）保持原文不误渲染；在线顶部「服务器地址」面板可滚动。</td></tr>
               <tr><td>v1.0.11</td><td>步骤/证据/提示中的 x^3 等次方显示为数学上标（仅显示层，存储不变）；修复窄屏「服务器地址」面板被裁切。</td></tr>
               <tr><td>v1.0.10</td><td>可配置后端地址 + 服务器设置面板，手机可连局域网后端跑完整在线链路；启用 release 签名（CN=StepWhere）。</td></tr>
               <tr><td>v1.0.9</td><td>离线演示模式采集页加入拍照 / 相册本机图片预览（不上传、不识别）。</td></tr>
@@ -472,7 +477,7 @@
       <div class="cards-3">
         <div class="card">
           <h3>架构</h3>
-          <p>Web 端 Vue 3 + Vite，经 Capacitor 封装为 Android 应用；服务端 FastAPI + SQLite；评测 harness 可离线复跑全部指标。</p>
+          <p>Web 端 Vue 3 + Vite，经 Capacitor 封装为 Android 应用；服务端 FastAPI + SQLite；评测 harness 可离线复跑全部指标。另有 Windows 离线演练包（单 exe 同源托管、演练题库种子）与 Docker/Caddy 部署件（本机无 Docker，构建未验证）。</p>
           <div class="stack"><span>Vue 3</span><span>Vite</span><span>Capacitor</span><span>FastAPI</span><span>SQLite</span><span>uvicorn</span></div>
         </div>
         <div class="card">
@@ -482,7 +487,7 @@
         </div>
         <div class="card">
           <h3>源码与文档</h3>
-          <p>源码、评测用例、评测报告、会签与 AI 辅助开发记录都在公开仓库里；评测用例为自建，未使用第三方数据集。</p>
+          <p>源码、评测用例、评测报告、会签与 AI 辅助开发记录都在公开仓库里；评测用例为自建，未使用第三方数据集。仓库为参赛作品源码，未声明开源许可证（引用请注明出处）。</p>
           <p style="margin-top:12px"><a href="https://github.com/muqiu-07/StepWhere" target="_blank" rel="noopener" style="color:var(--green);font-weight:650;text-decoration:none">github.com/muqiu-07/StepWhere ↗</a></p>
         </div>
       </div>
