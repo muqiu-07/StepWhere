@@ -137,6 +137,8 @@ onMounted(loadCases)
     <h2>选择题目并输入推导</h2>
     <p class="practice-entry-link">
       <router-link to="/practice">离线演练</router-link>
+      <span> · </span>
+      <router-link to="/workbench">五步工作台</router-link>
     </p>
 
     <p v-if="loading" class="muted">正在加载题目…</p>

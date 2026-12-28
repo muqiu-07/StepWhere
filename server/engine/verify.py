@@ -1,11 +1,12 @@
 """Rewrite verification with optional model fallback.
 
-The deterministic baseline aligns the complete rewritten student chain to the
-reference chain.  A failed align yields ``incomplete``; every mapping being
-``match`` yields ``correct`` with reason “重写后的步骤链与参考解一致”; otherwise
-the result is ``incorrect`` and the reason identifies the new first partial
-position.  It never changes the parent attempt, never reads gold, and never
-branches on ``case_id``.
+The deterministic baseline aligns the rewritten student chain to the
+reference chain. A structural completeness gate runs before any model result:
+failed alignment, no mappings, or unmapped reference steps yield
+``incomplete``. After that gate, every mapping being ``match`` yields
+``correct``; otherwise the result is ``incorrect`` and the reason identifies
+the new first partial position. It never changes the parent attempt, never
+reads gold, and never branches on ``case_id``.
 """
 
 from __future__ import annotations
@@ -38,10 +39,29 @@ def _verify_local(
         case_id,
         force_local=True,
     )
+    return _verify_from_align(student_steps, align)
+
+
+def _alignment_incomplete_reason(align: Align) -> str | None:
     if align.status == "failed" or not align.mappings:
+        return "无法完成重写后的对齐"
+    if align.unmatched_reference_step_ids:
+        return (
+            "重写后的步骤链不完整，缺少参考解中的 "
+            f"{len(align.unmatched_reference_step_ids)} 步"
+        )
+    return None
+
+
+def _verify_from_align(
+    student_steps: list[Step],
+    align: Align,
+) -> VerifyOutcome:
+    incomplete_reason = _alignment_incomplete_reason(align)
+    if incomplete_reason is not None:
         return VerifyOutcome(
             result="incomplete",
-            reason="无法完成重写后的对齐",
+            reason=incomplete_reason,
             align=align,
         )
     if all(mapping.relation == "match" for mapping in align.mappings):
@@ -78,8 +98,17 @@ def verify_rewrite(
     attempt_id: str,
     case_id: str,
 ) -> VerifyOutcome:
-    """Verify a child chain, falling back to deterministic alignment on failure."""
+    """Verify with a deterministic completeness gate before model fallback."""
 
+    preflight_align = align_steps(
+        student_steps,
+        reference_steps,
+        attempt_id,
+        case_id,
+        force_local=True,
+    )
+    if _alignment_incomplete_reason(preflight_align) is not None:
+        return _verify_from_align(student_steps, preflight_align)
     if gateway.model_enabled():
         student_payload = [
             {"seq": step.seq, "content": step.content}
@@ -101,4 +130,4 @@ def verify_rewrite(
                 result=raw["result"],
                 reason=raw["reason"].strip(),
             )
-    return _verify_local(student_steps, reference_steps, attempt_id, case_id)
+    return _verify_from_align(student_steps, preflight_align)

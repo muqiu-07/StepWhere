@@ -440,6 +440,74 @@ try {
     innerWidth,
   }))()`)
 
+  await evaluate(`location.hash = '#/workbench'; true`)
+  await waitForPage(
+    `document.querySelectorAll('.workbench-page select option').length >= 20 && Boolean(document.querySelector('.workbench-page textarea'))`,
+  )
+  await evaluate(`(() => {
+    const area = document.querySelector('.workbench-page textarea')
+    area.value = ${JSON.stringify(case001.student_raw_input)}
+    area.dispatchEvent(new Event('input', { bubbles: true }))
+    const button = [...document.querySelectorAll('.workbench-page button')]
+      .find((item) => item.textContent.trim() === '切分步骤')
+    button.click()
+    return true
+  })()`)
+  await waitForPage(
+    `document.querySelectorAll('.workbench-page .editor-row textarea').length === 4`,
+  )
+  await evaluate(`(() => {
+    const button = [...document.querySelectorAll('.workbench-page button')]
+      .find((item) => item.textContent.trim() === '确认步骤并定位首错')
+    button.click()
+    return true
+  })()`)
+  await waitForPage(
+    `document.querySelector('.workbench-diagnosis')?.innerText.includes('第 2 步')`,
+  )
+  await evaluate(`(() => {
+    const button = [...document.querySelectorAll('.workbench-page button')]
+      .find((item) => item.textContent.trim().startsWith('开始重写第'))
+    button.click()
+    return true
+  })()`)
+  await waitForPage(
+    `[...document.querySelectorAll('.workbench-page .card')].some((card) => card.querySelector('h3')?.textContent.startsWith('重写第') && card.querySelectorAll('.editor-row textarea').length === 3)`,
+  )
+  await evaluate(`(() => {
+    const values = ${JSON.stringify(
+      case001.reference_steps.map((step) => step.content).slice(1),
+    )}
+    const card = [...document.querySelectorAll('.workbench-page .card')]
+      .find((item) => item.querySelector('h3')?.textContent.startsWith('重写第'))
+    const areas = [...card.querySelectorAll('.editor-row textarea')]
+    areas.forEach((area, index) => {
+      area.value = values[index]
+      area.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    const button = [...document.querySelectorAll('.workbench-page button')]
+      .find((item) => item.textContent.trim() === '提交重写')
+    button.click()
+    return true
+  })()`)
+  await waitForPage(
+    `document.querySelector('.workbench-page')?.innerText.includes('重写结果：correct')`,
+  )
+  await evaluate(`(() => {
+    const button = [...document.querySelectorAll('.workbench-page button')]
+      .find((item) => item.textContent.trim() === '分配变式')
+    if (button) button.click()
+    return true
+  })()`)
+  await sleep(500)
+  const workbenchState = await evaluate(`(() => ({
+    diagnosisShown: Boolean(document.querySelector('.workbench-diagnosis')),
+    resultCorrect: document.querySelector('.workbench-page')?.innerText.includes('重写结果：correct'),
+    variantShown: Boolean(document.querySelector('.workbench-page .variant-card')),
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth,
+  }))()`)
+
   if (
     !mapState.counts.some((item) => item.type === '概念' && item.count === '1') ||
     mapState.empty ||
@@ -473,6 +541,13 @@ try {
     throw new Error(`重写 diff 断言失败：${JSON.stringify(diffState)}`)
   }
   if (
+    !workbenchState.diagnosisShown ||
+    !workbenchState.resultCorrect ||
+    workbenchState.scrollWidth > workbenchState.innerWidth
+  ) {
+    throw new Error(`workbench 断言失败：${JSON.stringify(workbenchState)}`)
+  }
+  if (
     [mapState, practiceStateResult, diffState].some(
       (state) => state.scrollWidth > state.innerWidth,
     )
@@ -499,6 +574,7 @@ try {
         },
         practice: practiceStateResult,
         rewriteDiff: diffState,
+        workbench: workbenchState,
         consoleErrors,
       },
       null,

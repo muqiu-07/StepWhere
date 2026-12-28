@@ -1,7 +1,7 @@
 param(
     [string]$OutputRoot = 'D:\WorkBuddy\2026-12-20-17-22-35\offline',
     [string]$PipIndex = 'https://pypi.org/simple',
-    [string]$Version = '1.3.0'
+    [string]$Version = '1.3.1'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -48,9 +48,6 @@ $PyInstallerArgs = @(
     '--add-data', "$(Join-Path $RepoRoot 'server\prompts');server/prompts",
     '--add-data', "$PracticeFile;app/src/fixtures",
     '--collect-submodules', 'uvicorn',
-    '--collect-submodules', 'fastapi',
-    '--collect-submodules', 'pydantic',
-    '--collect-submodules', 'starlette',
     '--hidden-import', 'server.main',
     $Launcher
 )
@@ -68,7 +65,17 @@ if (-not (Test-Path -LiteralPath $BuiltExe)) {
 $PackageDir = (Join-Path $OutputRoot "StepWhere-Offline-win64-v$VersionSuffix").ToString()
 New-Item -ItemType Directory -Path $PackageDir -Force | Out-Null
 Copy-Item -LiteralPath $BuiltExe -Destination (Join-Path $PackageDir 'StepWhere-Offline.exe') -Force
-Copy-Item -LiteralPath $Quickstart -Destination (Join-Path $PackageDir 'quickstart.md') -Force
+$QuickstartText = [IO.File]::ReadAllText($Quickstart, [Text.Encoding]::UTF8)
+$QuickstartText = $QuickstartText.Replace(
+    'StepWhere-Offline-win64.zip',
+    "StepWhere-Offline-win64-v$VersionSuffix.zip"
+)
+$Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+[IO.File]::WriteAllText(
+    (Join-Path $PackageDir 'quickstart.md'),
+    $QuickstartText,
+    $Utf8NoBom
+)
 
 $StartBat = @'
 @echo off

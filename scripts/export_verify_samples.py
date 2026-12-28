@@ -6,6 +6,7 @@ The samples are constructed, non-human rewrites and are not evaluation data.
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import sys
@@ -16,6 +17,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from server import gateway  # noqa: E402
 from server.engine.split import split_steps  # noqa: E402
 from server.engine.verify import verify_rewrite  # noqa: E402
 from server.schemas import Case, Step  # noqa: E402
@@ -26,6 +28,10 @@ TARGET_CASE_IDS = ("case_001", "case_005", "case_016", "case_017")
 NOTICE = (
     "构造样本、非真人重写、仅 12 条；"
     "期望标签由构造方式预先决定，未按 verify 输出修改。"
+)
+MODEL_NOTICE = (
+    "模型口径原始输出；12 条构造样本（非真人重写）；单次；temperature 0；"
+    "非金标；不构成准确率或质量结论。"
 )
 
 
@@ -165,8 +171,7 @@ def render_markdown(
     )
     lines = [
         "# R18 verify 小样本",
-        "",
-        f"> {NOTICE}",
+        f"> {MODEL_NOTICE if model_outcomes is not None else NOTICE}",
         "",
         f"- 样本数：{len(samples)}",
         f"- local 期望=实际：{sum(local_matches)}/{len(samples)}",
@@ -200,7 +205,61 @@ def render_markdown(
     return "\n".join(lines)
 
 
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="导出 12 条构造 verify 样本，不把结果作为准确率结论。"
+    )
+    parser.add_argument(
+        "--mode",
+        choices=("local", "model"),
+        default="local",
+        help="local 不调用模型；model 需要 key 与允许模型的开关",
+    )
+    parser.add_argument(
+        "--out",
+        default="",
+        help="输出路径，默认 docs/reviews/codex/r18-verify-samples.md",
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="目标已存在时显式允许覆盖",
+    )
+    return parser.parse_args(argv)
+
+
 def main() -> int:
+    arguments = parse_arguments()
+    output_path = (
+        Path(arguments.out).expanduser().resolve()
+        if arguments.out
+        else OUTPUT_PATH
+    )
+    if output_path.exists() and not arguments.force:
+        print(
+            f"输出文件已存在：{output_path}；如确认覆盖请显式传 --force。",
+            file=sys.stderr,
+        )
+        return 2
+
+    if arguments.mode == "model":
+        has_key = bool(os.environ.get("DEEPSEEK_API_KEY", "").strip())
+        configured_mode = os.environ.get(
+            "STEPWHERE_MODEL_MODE", ""
+        ).strip().lower()
+        if not has_key:
+            print(
+                "模型口径未执行：缺少 DEEPSEEK_API_KEY，未写入输出文件。",
+                file=sys.stderr,
+            )
+            return 2
+        if configured_mode == "off":
+            print(
+                "模型口径未执行：STEPWHERE_MODEL_MODE=off，未写入输出文件。",
+                file=sys.stderr,
+            )
+            return 2
+
     samples = build_samples()
     local_outcomes = run_with_mode(samples, "off")
     local_reasons = []
@@ -222,15 +281,20 @@ def main() -> int:
         else:
             os.environ["STEPWHERE_MODEL_MODE"] = previous
 
-    has_key = bool(os.environ.get("DEEPSEEK_API_KEY", "").strip())
-    model_outcomes = (
-        run_with_mode(samples, "on") if has_key else None
-    )
-    model_note = (
-        "已用 MODEL_MODE=on 实跑"
-        if model_outcomes is not None
-        else "未跑（无 key）"
-    )
+    model_outcomes = None
+    model_note = "未跑（--mode local）"
+    if arguments.mode == "model":
+        gateway.reset_stats()
+        model_outcomes = run_with_mode(samples, "on")
+        stats = gateway.stats_snapshot().get("verify", {})
+        if stats.get("failures"):
+            print(
+                "模型调用失败并触发回退，未写入输出文件："
+                + json.dumps(stats["failures"], ensure_ascii=False),
+                file=sys.stderr,
+            )
+            return 2
+        model_note = "已用 MODEL_MODE=on 实跑（单次，temperature 0）"
     markdown = render_markdown(
         samples,
         local_outcomes,
@@ -238,8 +302,8 @@ def main() -> int:
         model_outcomes,
         model_note,
     )
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT_PATH.write_text(markdown, encoding="utf-8")
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(markdown, encoding="utf-8")
     local_matches = sum(
         sample["expected"] == actual
         for sample, actual in zip(samples, local_outcomes)
@@ -258,7 +322,7 @@ def main() -> int:
                     if model_outcomes is not None
                     else None
                 ),
-                "output": str(OUTPUT_PATH),
+                "output": str(output_path),
             },
             ensure_ascii=False,
         )
