@@ -1,6 +1,6 @@
 # StepWhere 工程证据清单（R17）
 
-> 只列仓库里能打开核对的契约、记录与报告；已有记录不等于质量或效果结论。R17 的 CODEX 实现尚未落盘，标“待 R17 落盘”的路径不是已有证据，验收通过前不引用其结果。
+> 只列仓库里能打开核对的契约、记录与报告；已有记录不等于质量或效果结论。§1–4 为历史时点记录（其中“待 R17 落盘”等旧状态已被 §5–6 覆盖）；当前状态以 §6（R19 v1.3.1）为准。
 
 ## 1. 契约、变更与口径
 
@@ -37,7 +37,15 @@
 
 ## 5. R18 / R19 事实补记（2026-12-27，覆盖上文旧状态）
 
-- R17 报告、hint 样例与会签已落盘；上文的“待 R17 落盘/待生成”不再代表当前状态。R18 v1.3.0（`2fe8693`，验收补记 `34ab044`）已落盘错因地图+今日复测、重写 diff、匿名档案码、pytest/E2E、CI 配置、MIT LICENSE、v1.3.0 离线包与 APK；`/workbench` 真实接口未做。
-- R18 报告：`docs/reviews/codex/r18-feature-supplement-report.md`（含 §10 验收补记）；pytest **7 passed in 3.19s**（WorkBuddy 复跑 **7 passed in 6.02s**，任务书口径）；E2E `smoke.mjs` 与 `r18-features.mjs` 本地 360×800 通过（非真机）；CI 配置本地解析通过、**未在 GitHub Actions 实际运行**；APK 3,380,446B、离线 zip 45,987,735B、exe 46,405,078B。
-- R19 报告：`eval/reports/hint-rubric-scores-model.md`（模型 13 条 DS 单评、非盲、非金标：H1 13/13、H2 13/13、H3 13/13、三项全过 13/13，不外推整体）；`eval/reports/verify-small-sample.md`（12 条构造样本 local 8/12、model 11/12，非真人、不作准确率结论）；`docs/quality/test-report.md`（测试文档草稿）；`docs/materials/final-pack-outline.md`（复赛材料包 8 份提纲）。
-- 仍未验证：真人小验证未执行；verify 准确率、hint 正式质量、4.4/4.5 未评；Docker 构建未验证、公网 HTTPS/4G、v1.3.0 APK 真机未测；模型仍为自建 n=20 工程集结果且类型有波动。辅助评分、构造样本、E2E、pytest 与 CI 配置均不等同于模型效果、学习收益或真实用户验证。
+- R17 报告、hint 样例与会签已落盘；上文的“待 R17 落盘/待生成”不再代表当前状态。R18 v1.3.0（`2fe8693`，验收补记 `34ab044`）已落盘错因地图+今日复测、重写 diff、匿名档案码、pytest/E2E、CI 配置、MIT LICENSE、v1.3.0 离线包与 APK；当时 `/workbench` 真实接口未做（R19 已实现，见 §6）。
+- R18 报告：`docs/reviews/codex/r18-feature-supplement-report.md`（含 §10 验收补记）；pytest **7 passed in 3.19s**（WorkBuddy 复跑 **7 passed in 6.02s**，任务书口径）；E2E `smoke.mjs` 与 `r18-features.mjs` 本地 360×800 通过（非真机）；当时 CI 配置仅本地解析（R19 已实际运行，见 §6）；APK 3,380,446B、离线 zip 45,987,735B、exe 46,405,078B。
+- R19 报告：`eval/reports/hint-rubric-scores-model.md`（模型 13 条 DS 单评、非盲、非金标：H1 13/13、H2 13/13、H3 13/13、三项全过 13/13，不外推整体）；`eval/reports/verify-small-sample.md`（**修复前快照**：12 条构造样本 local 8/12、model 11/12；R19 修复后 12/12、见 §6；非真人、不作准确率结论）；`docs/quality/test-report.md`（测试文档草稿）；`docs/materials/final-pack-outline.md`（复赛材料包 8 份提纲）。
+- 仍未验证：真人小验证未执行；verify 准确率、hint 正式质量、4.4/4.5 未评；Docker 构建未验证、公网 HTTPS/4G、v1.3.0/v1.3.1 APK 真机未测；模型仍为自建 n=20 工程集结果且类型有波动。辅助评分、构造样本、E2E、pytest 与 CI 配置均不等同于模型效果、学习收益或真实用户验证。
+
+## 6. R19 事实补记（v1.3.1，覆盖 §5 的 CI / verify 旧句）
+
+- R19 已落盘 v1.3.1 / versionCode 16（`cc89bfa86`，tag `r19`）：verify 结构门禁先于模型结果执行，空 mapping/`unmatched_reference_step_ids` 等结构缺失统一 `incomplete`；4 条缺尾/断链不触发模型调用。`docs/reviews/codex/r19-residual-fixes-report.md` §2.1、§3：12 条构造样本 local **12/12**、model **12/12**（单次、temperature 0，`r19-verify-samples-v131-model.md`，sha `ea889582…`）；旧 8/12、11/12 是修复前快照，保留不覆盖；模型对“结构完整但内容错”仍直接采用模型 result/reason，未做交叉仲裁；verify 准确率仍未评。
+- R19 回归：pytest **18 passed**（CODEX 双环境 7.37s/7.49s；本次复核 4.54s/4.47s）；`tests/conftest.py` 固定 `STEPWHERE_MODEL_MODE=off` 并删除 key；`tests/test_verify.py` 10 项、`tests/test_retry_incomplete.py` 1 项。真实 `/workbench` 五步接口已实现（E2E `case_001` 走通，非真机）；E2E 两脚本本地 360×800 通过。
+- R19 CI 已实际通过：push run `52090754958`（head `bd2435d`）与 `52301661692`（head `cc89bfa` / tag `r19`）的 backend-and-harness、frontend-build 均 success；E2E 未进 CI。
+- R19 产物：APK 3,384,660B（sha `694768ae…33b6`）、离线 zip 40,731,254B（sha `55d1cf87…8d463b`）、exe 41,122,287B（sha `d78f6c07…12b36`）；离线包内 quickstart 指向 v1.3.1 zip；旧 v1.3.0 未覆盖。脱敏：历史 3 份 CODEX 报告已脱敏（`bd2435d`），全仓扫描 0 命中，提交前复核。
+- 仍未验证：真人、4.4/4.5、verify 准确率、hint 正式质量、Docker 构建、公网 TLS/4G、v1.3.1 真机，以及模型 verify 对未见样本；结构门禁通过不等于模型 verify 正确性已证明。

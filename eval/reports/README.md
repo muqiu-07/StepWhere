@@ -25,8 +25,11 @@
 `p0-user-trial-simulated.md` 为 AI 机械生成的合成占位数据（非真人、非证据、不计入任何指标与 4.4/4.5），仅演示记录结构，待真人执行后以 p0-user-trial-results.md 为准。
 
 - `hint-rubric-scores-model.md` 为 R19 对 13 条模型口径 hint 的 DS 单评记录（非盲、非金标、非正式）；与本地 `hint-rubric-scores.md` 仅并列呈现，不作优劣比较。
-- `verify-small-sample.md` 为 R19 的 12 条构造 verify 小样本记录（期望=实际 local 8/12、model 11/12）；非真人重写，不构成准确率或质量结论。
+- `verify-small-sample.md` 为 R19 的 12 条构造 verify 小样本记录（**修复前快照**：期望=实际 local 8/12、model 11/12）；非真人重写，不构成准确率或质量结论，不再作为修复后口径。
 - `docs/quality/test-report.md` 为 R19 的测试文档草稿（复赛材料基础），不是最终验收报告；未验证项以该文为准。
+- `docs/reviews/codex/r19-verify-samples-v131-model.md` 为 v1.3.1 模型口径 12 条原始输出（local/model 均 12/12；单次、temperature 0；非金标）。
+- verify 修复后口径以 `docs/reviews/codex/r19-residual-fixes-report.md` §2.1（local 12/12）与 `docs/reviews/codex/r19-verify-samples-v131-model.md`（model 12/12）为准；模型对“结构完整但内容错”的链仍直接采用模型 result/reason，未做交叉仲裁，verify 准确率仍未评。
+- `docs/reviews/codex/r18-verify-samples.md` 的 8/12 与 `verify-small-sample.md` 的 8/12/11/12 为修复前快照，保留不覆盖，不再作为修复后口径。
 
 ## 生成与复现
 

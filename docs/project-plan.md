@@ -54,7 +54,7 @@ StepWhere 是一个面向大一高等数学推导学习的过程性诊断工具�
 
 ### 3.3 体验设计创新：五拍闭环与低门槛兜底
 
-把七步主链压成“贴题校对 → 定位首错 → 最小提示 → 重写验证 → 变式沉淀”五拍：学生能改机器切分的步骤、先猜首错再看证据、对照提示后锁前重写，最后把失误模式接到一道变式与匿名统计。离线演练、模型开关、同源静态托管、只读演示模式降低体验门槛；自建题=提供题干与有序参考步骤后复用诊断链，概念卡=提示旁术语解释（最多 4 张、不改 `Hint`）；自建题、概念卡、离线演练均为产品能力、不计指标；R18 三项为产品体验、不计证据（CR-0006/0007/0009）；R18 的错因地图+今日复测、重写 diff、匿名档案码已落盘（v1.3.0，R18，`2fe8693`；`/workbench` 真实接口按 CR 允许砍掉）。证据：`docs/materials/loop-and-architecture.md`、`server/engine/**`、`app/src/pages/practice-page.vue`、`docs/CR/CR-0009-feature-supplement.md`。
+把七步主链压成“贴题校对 → 定位首错 → 最小提示 → 重写验证 → 变式沉淀”五拍：学生能改机器切分的步骤、先猜首错再看证据、对照提示后锁前重写，最后把失误模式接到一道变式与匿名统计。离线演练、模型开关、同源静态托管、只读演示模式降低体验门槛；自建题=提供题干与有序参考步骤后复用诊断链，概念卡=提示旁术语解释（最多 4 张、不改 `Hint`）；自建题、概念卡、离线演练均为产品能力、不计指标；R18 三项为产品体验、不计证据（CR-0006/0007/0009）；R18 的错因地图+今日复测、重写 diff、匿名档案码已落盘（v1.3.0，R18，`2fe8693`）；R19（`cc89bfa86`，v1.3.1）已实现真实 `/workbench` 五步接口并修复 verify 结构门禁。证据：`docs/materials/loop-and-architecture.md`、`server/engine/**`、`app/src/pages/practice-page.vue`、`docs/CR/CR-0009-feature-supplement.md`。
 
 ### 3.4 替代方案对比（常见形态，不针对具体产品）
 
@@ -128,35 +128,35 @@ StepWhere 是一个面向大一高等数学推导学习的过程性诊断工具�
 
 早期 WorkBuddy 2026-12-27 初测（非正式；本报告主表见下）：health 9.0ms/11B、`/api/cases` 7.9ms/4,749B、case_001 6.2ms/1,529B、本地整链 115.7ms、模型单次诊断 2,732.6ms、harness local 0.70–0.86s、model 34.5–35.1s；dist 613,574B、APK 3,370,274B、exe 41,910,851B、zip 41,516,721B。`TestClient` 为进程内调用，不代表真实网络 RTT；单机单进程、小样本，非 SLA。
 
-R18 报告 §7 本地回环主表（关闭模型、限流，单进程）：`GET /api/health` 0.98ms/11B、`GET /api/cases` 3.52ms/4,749B、`GET /api/cases/case_001` 15.35ms/1,529B、`POST /api/attempts` 35.36ms/1,670B、`PUT /api/attempts/{id}/steps` 27.14ms/1,673B、`POST diagnose` 50.77ms/1,618B；harness local 215.9ms、pytest 3.19s、前端构建 5.04s（GET 为 5 次中位，POST/PUT 为报告列值）。R18 产物：APK 3,380,446B、离线 exe 46,405,078B、zip 45,987,735B（§5）；单机本地回环，不是公网 SLA。
+R18 报告 §7 本地回环主表（**v1.3.0 时点；v1.3.1 未复测**；关闭模型、限流，单进程）：`GET /api/health` 0.98ms/11B、`GET /api/cases` 3.52ms/4,749B、`GET /api/cases/case_001` 15.35ms/1,529B、`POST /api/attempts` 35.36ms/1,670B、`PUT /api/attempts/{id}/steps` 27.14ms/1,673B、`POST diagnose` 50.77ms/1,618B；harness local 215.9ms、pytest 3.19s、前端构建 5.04s（GET 为 5 次中位，POST/PUT 为报告列值）。R18 产物（旧值保留作历史）：APK 3,380,446B、离线 exe 46,405,078B、zip 45,987,735B；R19 v1.3.1 产物：APK 3,384,660B、离线 exe 41,122,287B、zip 40,731,254B（r19 报告 §3）。单机本地回环，不是公网 SLA。R19 verify 修复不改变现有 n=20 指标。
 
-离线与浏览器：R16 v1.2.0 离线包当前机器 exe 冒烟/headless 并重算过产物哈希；正式演示仍用在线版。2026-12-27 在本机局域网用手机浏览器走通 `/practice` 四步（本地规则、限流关），不等于 APK 真机或模型效果。R18 已落盘 v1.3.0 离线包（exe 46,405,078B / zip 45,987,735B），当前机器无 Python PATH 冒烟通过；E2E `smoke.mjs` 与 `r18-features.mjs` 本地 360×800 通过（非真机）；朋友电脑、`--lan` 手机真机、v1.2.0/v1.3.0 APK 真机未验证。
+离线与浏览器：R16 v1.2.0 离线包当前机器 exe 冒烟/headless 并重算过产物哈希；正式演示仍用在线版。2026-12-27 在本机局域网用手机浏览器走通 `/practice` 四步（本地规则、限流关），不等于 APK 真机或模型效果。R19 已落盘 v1.3.1 离线包（exe 41,122,287B / zip 40,731,254B；sha d78f6c07…12b36 / 55d1cf87…8d463b），当前机器无 Python PATH 冒烟通过，随包 quickstart 指向 v1.3.1 zip；v1.3.1 APK 3,384,660B、sha 694768ae…33b6；E2E `smoke.mjs`、`r18-features.mjs` 本地 360×800 通过（含 `/workbench`，非真机）；朋友电脑、`--lan` 手机真机、v1.2.0/v1.3.0/v1.3.1 APK 真机未验证。
 
 ### 5.5 未验证清单
 
 - 真人小验证未执行（只有 `eval/reports/p0-user-trial-protocol.md` 手册，无结果）；真实用户、学习收益、4.4/4.5 均未验证。
-- verify 判定准确率未评；`eval/reports/verify-small-sample.md` 的 12 条构造样本为 local 期望=实际 8/12、model 11/12（非真人、非准确率结论）；hint 正式质量/不泄题未评；模型只有同队自建工程集 3 次，非盲测、无跨模型；自然语言泛化未验证。
+- verify 判定准确率未评；`eval/reports/verify-small-sample.md` 的 local 8/12、model 11/12 是修复前快照（保留不覆盖）；R19 修复后按 `docs/reviews/codex/r19-residual-fixes-report.md` §2.1 与 `r19-verify-samples-v131-model.md`：local 12/12、model 12/12（单次、temperature 0，构造样本、非准确率）；模型对“结构完整但内容错”仍直接采用模型 result/reason，未做交叉仲裁；模型 verify 对未见样本仍未验证。hint 正式质量/不泄题未评；模型只有同队自建工程集 3 次，非盲测、无跨模型；自然语言泛化未验证。
 - OCR/VLM 未接入，图片只做本机对照预览；手机在线模型 key 路径、在线图片入口真机点击未测。
 - Docker 构建未验证（本机无 docker）；域名/DNS/防火墙、Caddy TLS 签发/续期、公网 HTTPS、4G 手机验收、带 `VITE_DEFAULT_API_BASE` 的 APK 未验证。
-- 历史真机记录仅属 v1.0.10/v1.0.12 等当时版本（如 v1.0.10 release 3,336,944B 局域网本地规则链路）；不代表 v1.2.0/v1.3.0 APK。R18 功能与工程项已落盘（v1.3.0，`2fe8693`；补记 `34ab044`），`/workbench` 真实接口未做；v1.3.0 APK 真机未复测。
+- 历史真机记录仅属 v1.0.10/v1.0.12 等当时版本（如 v1.0.10 release 3,336,944B 局域网本地规则链路）；不代表 v1.2.0/v1.3.0 APK。R19 已落盘（v1.3.1，`cc89bfa86`）verify 结构门禁与真实 `/workbench` 五步接口；v1.3.1 APK 真机未复测（v1.3.0 亦未）。
 
 旧版证据保留：P0 第 1 项模型单次、第 2 项 v1.0.8 在线/v1.0.9 演示的拍照/相册本机预览（v1.0.9 真机 file chooser 复测通过），第 4 项 v1.0.10（`7c8cdd7`）release 包 3,336,944B、`CN=StepWhere` 的手机局域网真机全链（本地规则；请求全 200，恢复默认回演示）；v1.0.11 上标/窄屏面板经用户确认，v1.0.12（release 3,338,026B）经独立复验与真机复测正常。v1.1.0、v1.2.0 APK 真机未复测；release 仅自签名，手机在线模型 key 路径、在线图片入口真机点击、其他机型/长时稳定、HTTPS 正式部署仍未验证。
 
 ## 6. 软件工程质量
 
-- **迭代**：R1–R12 完成文档地基、P1 文本主链/四页/SQLite/10 例基线、P2-A 变式/日志/演示、P2-B Android 壳、真机与 release 签名/局域网（P1/P2-A/P2-B 均有报告与会签，见 `eval/reports/p1-baseline-local.md`、`docs/reviews/ds/p2a-countersign.md`、`docs/reviews/ds/p2b-countersign.md`）；R13/R14 未形成独立产品产物；R15（5a3064a，v1.1.0）自建题+概念卡；R16（0e9c2ae，v1.2.0）离线演练；R17（18dbed5 + d577648）部署件/限流/默认地址、R17 会签与 hint 辅助评分；R18（2fe8693，v1.3.0 / versionCode 15；补记 34ab044）错因地图+今日复测、重写 diff、匿名档案码、pytest/E2E/CI 配置、MIT LICENSE 与 v1.3.0 离线包/APK 重建已落盘；`/workbench` 真实接口未做。
+- **迭代**：R1–R12 完成文档地基、P1 文本主链/四页/SQLite/10 例基线、P2-A 变式/日志/演示、P2-B Android 壳、真机与 release 签名/局域网（P1/P2-A/P2-B 均有报告与会签，见 `eval/reports/p1-baseline-local.md`、`docs/reviews/ds/p2a-countersign.md`、`docs/reviews/ds/p2b-countersign.md`）；R13/R14 未形成独立产品产物；R15（5a3064a，v1.1.0）自建题+概念卡；R16（0e9c2ae，v1.2.0）离线演练；R17（18dbed5 + d577648）部署件/限流/默认地址、R17 会签与 hint 辅助评分；R18（2fe8693，v1.3.0 / versionCode 15；补记 34ab044）错因地图+今日复测、重写 diff、匿名档案码、pytest/E2E/CI 配置、MIT LICENSE 与 v1.3.0 离线包/APK 重建已落盘；R19（cc89bfa86，v1.3.1 / versionCode 16）verify 结构门禁（构造样本 local 12/12、model 单次 12/12）、真实 `/workbench` 五步接口、pytest 18 passed、CI 实际通过及 v1.3.1 离线包/APK 重建已落盘。
 - **契约/会签**：`docs/contracts/data_model.md`、`docs/BLUEPRINT.md`、CR-0001–CR-0009、DS 会签（如 `docs/reviews/ds/r16-countersign.md`、`r17-countersign.md`）与 CODEX 报告；`docs/materials/engineering-evidence.md` 列证据及路径。冻结契约、Prompt、夹具不改，改动走 CR。
 - **AI 辅助与可复现**：`docs/reviews/ds/ai-assisted-dev-log.md` 记录 AI 做、人审、验证和未做；“AI 不全自动”，负责人保留方向与责任。harness 命令与报告可复跑，`eval/reports/README.md` 记录命名和口径。
-- **工程质量与开源**：R18 v1.3.0 已落盘：pytest **7 passed in 3.19s**（CODEX 报告）；WorkBuddy 验收复跑 **7 passed in 6.02s**；E2E `smoke.mjs` 与 `r18-features.mjs` 本地 360×800 通过（非真机）；`.github/workflows/ci.yml` 已落盘、本地 YAML 解析通过、**未在 GitHub Actions 实际运行**；MIT LICENSE 已加入（Copyright (c) 2026 StepWhere contributors）；`/workbench` 真实接口未做。第三方版本以 `server/requirements.txt`、`app/package.json` 为准：Vue ^3.0.0、vue-router ^4.0.0、Vite ^7.0.0、@vitejs/plugin-vue ^6.0.0、@vitejs/plugin-legacy 7.2.1、Terser 5.51.4、@capacitor/core/cli/android 7.0.0；FastAPI 0.162.5、uvicorn 0.54.0、pydantic 2.14.2；SQLite 经 `sqlite3`。`deepseek-chat` 为闭源商业 API，未用开源权重；评测夹具自建、无第三方数据集，许可以上游为准。
-- **文档与匿名**：全部材料只用项目名 StepWhere，不写校名/姓名/学号/联系方式，无真实密钥；运行时数据库不入库。匿名终检提交前由 WorkBuddy 执行；历史 CODEX 报告 3 处本机用户名路径待脱敏，新文件 0 命中。
-- **R19 证据落盘**：`eval/reports/hint-rubric-scores-model.md`、`eval/reports/verify-small-sample.md`、`docs/quality/test-report.md`、`docs/materials/final-pack-outline.md`；`eval/reports/README.md` 命名段记录。`docs/quality/test-report.md` 是测试文档草稿，不是最终验收报告。
+- **工程质量与开源**：R19 v1.3.1 已落盘：pytest **18 passed**（CODEX 7.37s/7.49s，双环境；本次复核 4.54s/4.47s；R18 的 7 passed 旧记录保留）；E2E `smoke.mjs`、`r18-features.mjs` 本地 360×800 通过（含 `/workbench`，非真机）；`.github/workflows/ci.yml` 已**实际通过**：push run 52090754958（head bd2435d）与 52301661692（head cc89bfa / tag r19）的 backend-and-harness、frontend-build 均 success；**E2E 未进 CI**；`tests/conftest.py` 固定 `STEPWHERE_MODEL_MODE=off` 并删除 key，`tests/test_verify.py` 10 项、`tests/test_retry_incomplete.py` 1 项验证缺尾 retry 不改 counts/pattern。MIT LICENSE 已加入（Copyright (c) 2026 StepWhere contributors）；`/workbench` 真实接口已实现。第三方版本以 `server/requirements.txt`、`app/package.json` 为准：Vue ^3.0.0、vue-router ^4.0.0、Vite ^7.0.0、@vitejs/plugin-vue ^6.0.0、@vitejs/plugin-legacy 7.2.1、Terser 5.51.4、@capacitor/core/cli/android 7.0.0；FastAPI 0.162.5、uvicorn 0.54.0、pydantic 2.14.2；SQLite 经 `sqlite3`。`deepseek-chat` 为闭源商业 API，未用开源权重；评测夹具自建、无第三方数据集，许可以上游为准。
+- **文档与匿名**：全部材料只用项目名 StepWhere，不写校名/姓名/学号/联系方式，无真实密钥；运行时数据库不入库。历史 CODEX 报告 3 处本机用户名路径已脱敏（`bd2435d`），提交前复核；全仓扫描 0 命中。
+- **R19 证据落盘**：`eval/reports/hint-rubric-scores-model.md`、`eval/reports/verify-small-sample.md`（修复前快照）、`docs/quality/test-report.md`、`docs/materials/final-pack-outline.md`；R19 修复与模型复测见 `docs/reviews/codex/r19-residual-fixes-report.md` 与 `r19-verify-samples-v131-model.md`，device-test-log 模板已建。`docs/quality/test-report.md` 是测试文档草稿，不是最终验收报告。
 
 ## 7. 项目计划与风险
 
-- **里程碑**：P0–P2 与 R15–R17 已收口（各阶段产物、报告、会签按仓库路径可查）；R18（v1.3.0，`2fe8693`；补记 `34ab044`）功能与工程项已落盘；R19 补测试文档、hint 模型辅助评分、verify 小样本与复赛材料包提纲。计划 1/12 提交，截止 1/15 18:00；1/11 后只做验证、修复、匿名检查与彩排；1/13 考试。初赛以计划书为必交，PPT/视频为后续或可选材料，未产出不能写成已有。
+- **里程碑**：P0–P2 与 R15–R17 已收口（各阶段产物、报告、会签按仓库路径可查）；R18（v1.3.0，`2fe8693`；补记 `34ab044`）功能与工程项已落盘；R19 已落盘 v1.3.1（`cc89bfa86`）verify 结构门禁、真实 `/workbench`、pytest 18 passed 与 CI 实际通过，并补测试文档、hint 模型辅助评分、verify 样本与复赛材料包提纲。计划 1/12 提交，截止 1/15 18:00；1/11 后只做验证、修复、匿名检查与彩排；1/13 考试。初赛以计划书为必交，PPT/视频为后续或可选材料，未产出不能写成已有。
 - **模型风险**：自建工程集 3 次，类型一致 11/13→9/13→9/13，temperature 0 仍有波动；非盲测、无跨模型，fallback 真实失败未触发。应对：保留本地回退与严格校验，报告原始分母，不做普遍能力承诺。
 - **本地规则风险**：自然错例 k 0/5、同义改写误报 2/2；规则已冻结，继续作为回归下限，禁止为提分回改夹具/gold。
 - **需求/验证风险**：真人未执行，4.4/4.5 无数据；hint 辅助评分非正式、模板化，不能代表模型或学习效果。应对：只写未验证，不用演示、headless 或单次数字替代真人证据。
 - **交付风险**：Docker 构建、公网 HTTPS、域名/TLS/4G、APK 默认地址、朋友电脑/手机真机未验证；离线与浏览器演练不写模型效果。限流 XFF 私有网段直连可伪造、单进程单 worker；后续按会签建议收紧或记入手册。
 - **隐私与数据风险**：无登录、不采集姓名；`learner_id` 为匿名标识，练习与匿名档案只在 localStorage 与本地库，导入覆盖前有二次确认。但匿名数据不是用户调研证据；本地数据可丢失，需用户主动导出备份，不得上传或写进评测。
-- **范围与进度**：单人、AI 按角色协作；R18 已按 CR 允许砍 `/workbench` 真实接口（静态页在工作区、不入库），并已落盘三项体验与工程项；不得改 7 个对象字段/状态机/指标/冻结 Prompt/金标，演练与练习记录不并入 n=20/4.4/4.5。
+- **范围与进度**：单人、AI 按角色协作；R19（`cc89bfa86`，v1.3.1）已实现 `/workbench` 真实接口与 verify 结构门禁，并保留 R18 三项体验与工程项；不得改 7 个对象字段/状态机/指标/冻结 Prompt/金标，演练与练习记录不并入 n=20/4.4/4.5。
