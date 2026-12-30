@@ -260,8 +260,8 @@
         <h1>别人告诉你答案错了，<br>我们告诉你<em>从第几步开始错</em>。</h1>
         <p class="lead">StepWhere 面向高等数学推导：把你的推导切成有序步骤，定位第一个不成立的步骤 <b>k</b>，只给第 k 步的一条最小提示（不泄题、不给完整解答），再由你自己重写、验证、练变式。</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="downloads/StepWhere-v1.3.0-release.apk" download>下载 Android 安装包 <small>v1.3.0 · 3.4 MB</small></a>
-          <a class="btn btn-ghost" href="https://github.com/muqiu-07/StepWhere/releases/download/v1.3.0/StepWhere-Offline-win64-v1.3.0.zip" target="_blank" rel="noopener">下载离线演练包 <small>Windows · 46 MB</small></a>
+          <a class="btn btn-primary" href="downloads/StepWhere-v1.3.1-release.apk" download>下载 Android 安装包 <small>v1.3.1 · 3.4 MB</small></a>
+          <a class="btn btn-ghost" href="https://github.com/muqiu-07/StepWhere/releases/download/v1.3.1/StepWhere-Offline-win64-v1.3.1.zip" target="_blank" rel="noopener">下载离线演练包 <small>Windows · 39 MB</small></a>
           <a class="btn btn-ghost" href="workbench.html">在线体验 Demo <small>演示数据</small></a>
           <a class="btn btn-ghost" href="https://github.com/muqiu-07/StepWhere" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
         </div>
@@ -334,7 +334,7 @@
       <div class="sec-head">
         <div class="kicker">Screens</div>
         <h2>真实界面截图</h2>
-        <p>以下为在线模式的真实界面（本机后端、本地规则、关闭模型；①–⑥ 取自 v1.0.12 的主流程五页，⑦–⑩ 为 v1.3.0 的新界面：自建题表单、概念小卡、离线演练、错因地图）。手机端连不上后端时会自动进入只读演示模式，五个页面同样可以切换查看。也可以直接打开 <a href="workbench.html" style="color:var(--green);font-weight:650">单页交互 Demo ↗</a>（内置演示数据、不连接后端，非真实诊断）。</p>
+        <p>以下为在线模式的真实界面（本机后端、本地规则、关闭模型；①–⑥ 取自 v1.0.12 的主流程五页，⑦–⑪ 为 v1.3.0 / v1.3.1 的新界面：自建题表单、概念小卡、离线演练、错因地图、五步工作台）。手机端连不上后端时会自动进入只读演示模式，五个页面同样可以切换查看。也可以直接打开 <a href="workbench.html" style="color:var(--green);font-weight:650">单页交互 Demo ↗</a>（内置演示数据、不连接后端，非真实诊断）。</p>
       </div>
       <div class="shots">
         <figure class="shot">
@@ -377,6 +377,10 @@
           <div class="phone"><img src="assets/shots/10-mistake-map.png" alt="日志页的错因地图：四类错因计数与关联题目"></div>
           <figcaption><b>⑩ 错因地图（v1.3.0）</b>四类错因计数与关联题目，仅展示当前匿名日志的既有记录，不做排名</figcaption>
         </figure>
+        <figure class="shot">
+          <div class="phone"><img src="assets/shots/11-workbench.png" alt="五步工作台 /workbench：锁定前序步骤重写、重写结果 correct、已分配变式 case_011"></div>
+          <figcaption><b>⑪ 五步工作台（v1.3.1）</b>单页跑通贴题→定位→提示→重写→变式；第 k 步前锁定，重写 correct 后分配变式（真实接口）</figcaption>
+        </figure>
       </div>
     </div>
   </section>
@@ -409,8 +413,8 @@
             <li>类型一致率两列分母不同（本地只统计 8 个 k 命中，模型为 13 个），百分数不能直接比较；0 / 7 误报只说明这 7 例，不代表真实误报率为 0。</li>
             <li>016–020 自然错例：本地规则 k 0/5，模型三次均 5/5；本地 2/7 误报被 5 个逐字一致样本稀释（同义改写硬子集 2/2），不能称为「误报下降」。</li>
             <li>学习效果指标（4.4 提示后独立重做、4.5 七日留存）<b>未测</b>；<b>真人小验证未执行</b>，页面没有任何真实用户数据或学习收益结论。</li>
-            <li>提示与重写验证只做了<b>辅助小样本</b>：hint 本地规则 13 条 H1 8/13、H2 13/13、H3 9/13、三项全过 8/13；模型口径 13 条 H1/H2/H3 三项全过 13/13（DS 单评、非盲、非金标，不外推模型整体，不等于「不泄题已证明」）。verify 12 条<b>构造样本</b>（非真人重写）local 8/12、model 11/12，不构成准确率结论。</li>
-            <li>pytest 冒烟 7 passed、两份本地 headless E2E 通过、local harness 20/20 可复跑；GitHub Actions 配置已落盘但未在 GitHub 实际运行；Docker 构建、公网部署、v1.3.0 真机均未验证。详见 <a href="https://github.com/muqiu-07/StepWhere/blob/main/docs/quality/test-report.md" style="color:var(--green);font-weight:650">测试文档草稿 ↗</a>。</li>
+            <li>提示与重写验证只做了<b>辅助小样本</b>：hint 本地规则 13 条 H1 8/13、H2 13/13、H3 9/13、三项全过 8/13；模型口径 13 条 H1/H2/H3 三项全过 13/13（DS 单评、非盲、非金标，不外推模型整体，不等于「不泄题已证明」）。verify 12 条<b>构造样本</b>（非真人重写）：修复后 local 12/12、model 12/12（单次、temperature 0），仍不构成准确率结论；模型对「结构完整但内容错」的链未做交叉仲裁。</li>
+            <li>pytest 18 passed（含 verify 结构门禁与缺尾重试测试）、两份本地 headless E2E 通过（含 `/workbench` 真实五步）、local harness 20/20 可复跑；GitHub Actions 两次 push run 的 backend-and-harness 与 frontend-build 均 success（E2E 未进 CI）；Docker 构建、公网部署、v1.3.1 真机均未验证。详见 <a href="https://github.com/muqiu-07/StepWhere/blob/main/docs/quality/test-report.md" style="color:var(--green);font-weight:650">测试文档草稿 ↗</a>。</li>
           </ul>
         </div>
       </div>
@@ -422,38 +426,38 @@
       <div class="sec-head">
         <div class="kicker">Download</div>
         <h2>下载与安装</h2>
-        <p>Android 安装包直接托管在本页，release 签名（证书 CN=StepWhere）。装好后离线即可进入演示模式；要跑完整诊断，再在 App 里连上后端。Windows 离线演练包（46 MB）挂在 GitHub Release，解压双击即用。</p>
+        <p>Android 安装包直接托管在本页，release 签名（证书 CN=StepWhere）。装好后离线即可进入演示模式；要跑完整诊断，再在 App 里连上后端。Windows 离线演练包（39 MB）挂在 GitHub Release，解压双击即用。</p>
       </div>
       <div class="dl-grid">
         <div class="dl-card">
           <div class="dl-main">
             <div class="dl-info">
-              <span class="ver">最新版本 · v1.3.0（versionCode 15）</span>
-              <h3>StepWhere-release-v1.3.0.apk</h3>
+              <span class="ver">最新版本 · v1.3.1（versionCode 16）</span>
+              <h3>StepWhere-release-v1.3.1.apk</h3>
               <p>Android 6.0 及以上 · 约 3.4 MB · 通用包（无需选架构）</p>
-              <a class="btn" href="downloads/StepWhere-v1.3.0-release.apk" download>下载安装包（APK）</a>
+              <a class="btn" href="downloads/StepWhere-v1.3.1-release.apk" download>下载安装包（APK）</a>
               <div class="dl-meta">
-                大小：3,380,446 字节<br>
-                SHA-256：<code>2cda005ebacb6347c925bcf48b7288d7639df49aa618a2c2fb8132459b304c16</code><br>
-                签名：v1 + v2 校验通过，证书 CN=StepWhere；v1.3.0 真机尚未复测
+                大小：3,384,660 字节<br>
+                SHA-256：<code>694768ae8e8d0fad823c2bbf2cd230b3b5a703bb0d7e40ffccd672a644eb33b6</code><br>
+                签名：v1 + v2 校验通过，证书 CN=StepWhere；v1.3.1 真机尚未复测（v1.3.0 起真机均未复测）
               </div>
             </div>
             <div class="qr-box">
-              <img src="assets/qr-apk.png" alt="手机扫码直接下载 StepWhere v1.3.0 Android 安装包" width="516" height="516">
+              <img src="assets/qr-apk.png" alt="手机扫码直接下载 StepWhere v1.3.1 Android 安装包" width="516" height="516">
               <b>手机扫码直接下载</b>
-              <span>v1.3.0 · 3.4 MB · 安卓 6.0+</span>
+              <span>v1.3.1 · 3.4 MB · 安卓 6.0+</span>
             </div>
           </div>
           <div class="dl-main" style="margin-top:18px">
             <div class="dl-info">
-              <span class="ver">Windows 离线演练包 · v1.3.0</span>
-              <h3>StepWhere-Offline-win64-v1.3.0.zip</h3>
+              <span class="ver">Windows 离线演练包 · v1.3.1</span>
+              <h3>StepWhere-Offline-win64-v1.3.1.zip</h3>
               <p>不需要 Python / Node / 模型 key，不联网；含 10 道本地演练题与 /practice 四步闯关。</p>
-              <a class="btn" href="https://github.com/muqiu-07/StepWhere/releases/download/v1.3.0/StepWhere-Offline-win64-v1.3.0.zip" target="_blank" rel="noopener">下载离线演练包（ZIP）</a>
+              <a class="btn" href="https://github.com/muqiu-07/StepWhere/releases/download/v1.3.1/StepWhere-Offline-win64-v1.3.1.zip" target="_blank" rel="noopener">下载离线演练包（ZIP）</a>
               <div class="dl-meta">
-                大小：45,987,735 字节（约 46 MB）<br>
-                SHA-256：<code>896ed74c5c038d613306159d0312fd69ec0ef6210f3c91299a4177b7873db370</code><br>
-                包内：StepWhere-Offline.exe（46,405,078 字节）+ 3 个启动 bat + quickstart.md；本机无 Python PATH 冒烟通过，其他 Windows 未验证
+                大小：40,731,254 字节（约 39 MB）<br>
+                SHA-256：<code>55d1cf87796edbe681b9afbb29ffeb255fae97272f0faca2cd9a1174ab8d463b</code><br>
+                包内：StepWhere-Offline.exe（41,122,287 字节）+ 3 个启动 bat + quickstart.md；本机无 Python PATH 冒烟通过，其他 Windows 未验证
               </div>
             </div>
           </div>
@@ -463,8 +467,8 @@
           <h3>安装与使用</h3>
           <ol>
             <li>下载 APK 后点击安装；系统提示“未知来源应用”时选择允许（未上架应用商店的正常提示）。</li>
-            <li>直接打开：无后端时自动进入<b>只读演示模式</b>，五个页面（采集/校对/定位/重写/日志）都可切换，采集页可试拍照与相册本机预览。<br><b>v1.3.0 新增</b>：日志页「错因地图 + 今日复测」、重写页「与改写前对比」diff、日志页「匿名档案」导出/导入（本地 JSON，不上传）；<br><b>v1.2.0</b>：离线演练（10 道演练题四步闯关）；<b>v1.1.0</b>：采集页「自建题」（贴入题干与参考步骤）、提示卡下方「相关概念」小卡。</li>
-            <li>没有电脑/不想配后端：使用 <b>Windows 离线演练包</b>（单 exe 同源托管前端，解压双击即用，不联网、不需要 key），<a href="https://github.com/muqiu-07/StepWhere/releases/download/v1.3.0/StepWhere-Offline-win64-v1.3.0.zip" target="_blank" rel="noopener" style="color:var(--green);font-weight:650">从 GitHub Release 下载 v1.3.0 离线包（46 MB）↗</a>；说明见仓库 <code>docs/offline/quickstart.md</code>，手机同 Wi-Fi 体验可运行包内 <code>start-practice-lan.bat</code>。</li>
+            <li>直接打开：无后端时自动进入<b>只读演示模式</b>，五个页面（采集/校对/定位/重写/日志）都可切换，采集页可试拍照与相册本机预览。<br><b>v1.3.1 新增</b>：采集页「五步工作台」（<code>/#/workbench</code>）单页跑通贴题→定位→提示→重写→变式；verify 结构完整性门禁（缺尾/断链判 incomplete）；<br><b>v1.3.0</b>：日志页「错因地图 + 今日复测」、重写页「与改写前对比」diff、日志页「匿名档案」导出/导入（本地 JSON，不上传）；<br><b>v1.2.0</b>：离线演练（10 道演练题四步闯关）；<b>v1.1.0</b>：采集页「自建题」（贴入题干与参考步骤）、提示卡下方「相关概念」小卡。</li>
+            <li>没有电脑/不想配后端：使用 <b>Windows 离线演练包</b>（单 exe 同源托管前端，解压双击即用，不联网、不需要 key），<a href="https://github.com/muqiu-07/StepWhere/releases/download/v1.3.1/StepWhere-Offline-win64-v1.3.1.zip" target="_blank" rel="noopener" style="color:var(--green);font-weight:650">从 GitHub Release 下载 v1.3.1 离线包（39 MB）↗</a>；说明见仓库 <code>docs/offline/quickstart.md</code>，手机同 Wi-Fi 体验可运行包内 <code>start-practice-lan.bat</code>。</li>
             <li>想跑完整诊断：在电脑启动后端（仓库根执行 <code>.venv\Scripts\python.exe -m uvicorn server.main:app --host 0.0.0.0 --port 8000</code>，并设 <code>STEPWHERE_CORS_ORIGINS=*</code>），手机与电脑连同一 Wi-Fi，在 App「服务器地址」填 <code>http://&lt;电脑局域网IP&gt;:8000</code>，点「保存并重试」。</li>
           </ol>
           <div class="tip">局域网演示使用明文 HTTP，仅用于现场联调与演示；正式部署应改为 HTTPS 并关闭明文放行。App 不采集校名、姓名、学号或联系方式，学习记录只挂在匿名 learner_id 下。</div>
@@ -484,7 +488,8 @@
           <table>
             <thead><tr><th>版本</th><th>变化</th></tr></thead>
             <tbody>
-              <tr><td>v1.3.0</td><td>错因地图 + 今日复测（复用既有 mistakes 接口）、重写前后 diff（只比学生自己两次内容）、匿名档案导出/导入（<code>stepwhere-profile-YYYYMMDD.json</code>，本地、不联网）；pytest 冒烟 7 项、本地 headless E2E、CI 配置（未在 GitHub Actions 实跑）、MIT LICENSE；离线演练包与 APK 重建（versionCode 15）。当前版本；真机未复测。</td></tr>
+              <tr><td>v1.3.1</td><td>verify 结构完整性门禁（缺尾/断链判 incomplete；12 条构造样本 local/model 均 12/12，单次、非准确率）；真实 <code>/workbench</code> 五步工作台；pytest 18 passed（含测试隔离 conftest 与缺尾重试测试）；GitHub Actions 两次 push run 实跑通过；离线包精简（exe 41,122,287 B、zip 40,731,254 B）、随包 quickstart 指向版本化文件名。当前版本；真机未复测。</td></tr>
+              <tr><td>v1.3.0</td><td>错因地图 + 今日复测（复用既有 mistakes 接口）、重写前后 diff（只比学生自己两次内容）、匿名档案导出/导入（<code>stepwhere-profile-YYYYMMDD.json</code>，本地、不联网）；pytest 冒烟 7 项、本地 headless E2E、MIT LICENSE；离线演练包与 APK 重建（versionCode 15）。</td></tr>
               <tr><td>v1.2.0</td><td>离线演练包：Windows 单 exe 同源托管 + 10 道演练题 /practice 四步闯关（本地规则、无外网、无 key）；模型开关与同源静态托管；API 限流与每日上限；可配置默认 API 地址（VITE_DEFAULT_API_BASE）；Docker/Caddy 部署件（本机无 Docker，未验证构建）。</td></tr>
               <tr><td>v1.1.0</td><td>自建订正题（贴入题干与参考步骤，POST /api/cases，case_1001 起，只增不改）；概念小卡（20 个高数术语，提示卡下最多 4 个 chip，离线可读）。</td></tr>
               <tr><td>v1.0.12</td><td>连续指数链（如 a^b^c）保持原文不误渲染；在线顶部「服务器地址」面板可滚动。</td></tr>
@@ -509,7 +514,7 @@
       <div class="cards-3">
         <div class="card">
           <h3>架构与可评测</h3>
-          <p>五拍闭环：贴题校对 → 定位首错 → 最小提示 → 重写验证 → 变式沉淀（七步主链与 7 个业务对象不变）。Web 端 Vue 3 + Vite，经 Capacitor 封装为 Android 应用；服务端 FastAPI + SQLite；引擎五环节（split / align / localize / hint / verify）不直连数据库。评测 harness 可离线复跑全部指标，另有 pytest 冒烟、本地 headless E2E、CI 配置（未在 GitHub Actions 实跑）、Windows 离线演练包（单 exe）与 Docker/Caddy 部署件（本机无 Docker，构建未验证）。</p>
+          <p>五拍闭环：贴题校对 → 定位首错 → 最小提示 → 重写验证 → 变式沉淀（七步主链与 7 个业务对象不变）。Web 端 Vue 3 + Vite，经 Capacitor 封装为 Android 应用；服务端 FastAPI + SQLite；引擎五环节（split / align / localize / hint / verify）不直连数据库。评测 harness 可离线复跑全部指标，另有 pytest 18 项、本地 headless E2E、GitHub Actions 已实跑（backend-and-harness + frontend-build；E2E 未进 CI）、Windows 离线演练包（单 exe）与 Docker/Caddy 部署件（本机无 Docker，构建未验证）。</p>
           <div class="stack"><span>Vue 3</span><span>Vite</span><span>Capacitor</span><span>FastAPI</span><span>SQLite</span><span>uvicorn</span><span>pytest</span></div>
         </div>
         <div class="card">
