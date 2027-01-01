@@ -50,22 +50,25 @@ R18 报告 §3 的历史界面断言仍保留：`smoke.mjs` 的 `practiceCases=1
 - `docs/reviews/codex/r18-hint-samples-model.md` 的 13 条模型口径 hint 已导出；DS 辅助评分为 H1 13/13、H2 13/13、H3 13/13、三项全过 13/13（非盲、非金标、样本小；与本地 13 条仅并列、不比较优劣、不外推，不写不泄题已证明）。
 - verify 修复后：**local 12/12、model 12/12**（12 条构造样本；model 为单次、temperature 0，见 `docs/reviews/codex/r19-verify-samples-v131-model.md` 与 R19 报告 §2.1）。结构门禁使 4 条缺尾/断链直接返回 `incomplete`，模型不能覆盖；模型对“结构完整但内容错”的链仍直接采用模型 `result/reason`，未做交叉仲裁。`eval/reports/verify-small-sample.md` 与 `docs/reviews/codex/r18-verify-samples.md` 的 local 8/12、model 11/12 是**修复前快照**，保留不覆盖；12 条构造样本不构成准确率或质量结论。
 
-## 4. 性能与数据流量（v1.3.0 时点）
+## 4. 性能与数据流量（v1.3.1 复测，2027-01-01）
 
-以下来自 `docs/reviews/codex/r18-feature-supplement-report.md` §7：当前开发机**本地回环、关闭模型与限流**的实测；**v1.3.1 未复测**，不是公网 SLA。
+以下来自 `docs/quality/perf-v1.3.1.md`：v1.3.1 在本地回环、单进程、关闭模型、提高基准限流上限后的 5 次 warmup + 30 次正式采样首轮结果，**不是公网 SLA**。四轮复跑（含 WorkBuddy 验收复核）P50 离散明显：轻量读取接口区间 health 1.43–15.72 ms、cases 3.76–11.27 ms、case_001 2.07–16.34 ms，主诊断 `POST diagnose` 40.77–49.70 ms（中位 43.57 ms），响应字节四轮一致（如 cases 4,749、diagnose 1,618）；**下表为第一轮原始值，引用请用区间/中位，不取单轮为稳定值**；四轮明细见 `docs/quality/perf-v1.3.1.md` §4。
 
-| 请求 / 指标 | 耗时 | 响应字节 |
-|---|---:|---:|
-| `GET /api/health` | 0.98 ms（5 次中位） | 11 |
-| `GET /api/cases` | 3.52 ms（5 次中位） | 4,749 |
-| `GET /api/cases/case_001` | 15.35 ms（5 次中位） | 1,529 |
-| `POST /api/attempts` | 35.36 ms | 1,670 |
-| `PUT /api/attempts/{id}/steps` | 27.14 ms | 1,673 |
-| `POST /api/attempts/{id}/diagnose` | 50.77 ms | 1,618 |
+| 请求 / 指标 | P50 | P95 | Min | Max | 响应字节 | 请求字节 |
+|---|---:|---:|---:|---:|---:|---:|
+| `GET /api/health` | 15.72 ms | 32.77 ms | 1.26 ms | 32.94 ms | 11 | 0 |
+| `GET /api/cases` | 11.27 ms | 33.86 ms | 1.92 ms | 34.45 ms | 4,749 | 0 |
+| `GET /api/cases/case_001` | 16.34 ms | 30.55 ms | 2.12 ms | 31.34 ms | 1,529 | 0 |
+| `POST /api/attempts` | 20.13 ms | 38.55 ms | 9.68 ms | 40.63 ms | 1,671 | 218 |
+| `PUT /api/attempts/{id}/steps` | 23.41 ms | 39.70 ms | 10.76 ms | 39.97 ms | 1,674 | 247 |
+| `POST /api/attempts/{id}/diagnose` | 45.76 ms | 66.53 ms | 29.05 ms | 68.06 ms | 1,618 | 0 |
+| `GET /api/attempts/{id}` | 17.71 ms | 38.04 ms | 6.05 ms | 38.74 ms | 3,289 | 0 |
+| `GET /api/learners/{id}/mistakes` | 3.62 ms | 31.40 ms | 1.87 ms | 33.07 ms | 438 | 0 |
 
-- 同报告：local harness 总耗时 215.9 ms；前端构建 5.04 s；pytest 3.19 s；这些与 APK / 离线 zip / exe 体积（见 §1 当前值）为相应时点记录，不写成 v1.3.1 性能复测。
-- 口径限制：本地回环、单进程、单机、小样本；未测真实网络 RTT、并发吞吐、内存占用、长时稳定性、公网 SLA，也未测移动端网络/流量。早期 WorkBuddy 2026-12-27“性能与流量实测”草稿（如 health 9.0 ms 等初测）不是本表主依据，正式引用以 R18 报告为准。
-- 数据流量只列响应体字节数与前端构建产物体积，不推断实际计费或运营商流量。
+- 附加项：harness 3 次中位 189.38 ms；pytest 18 passed、4311.78 ms；服务进程常驻 RSS 55.15 MB；默认限流第 31 次 diagnose 开始 429（200=30、429=1，文案匹配）。
+- 独立复跑出现 5 条指标 P50 差异超过 30%，已在 `docs/quality/perf-v1.3.1.md` 同时列出两轮原始表与差值；只陈述本地观测，不作归因。
+- 口径限制：本地回环、单进程、单机、串行、小样本；未测真实网络 RTT、并发吞吐、长时稳定性、公网 SLA、移动端网络/流量与模型延迟。旧 v1.3.0 数值仅作为历史快照在 perf 报告中对照。
+- 数据流量只列 HTTP body 字节数与前端构建产物体积，不包含 TCP/TLS/HTTP 头开销，不推断实际计费或运营商流量。
 
 ## 5. 已知缺陷与局限
 
@@ -82,3 +85,4 @@ R18 报告 §3 的历史界面断言仍保留：`smoke.mjs` 的 `practiceCases=1
 - 功能证据：`docs/reviews/codex/r19-residual-fixes-report.md`（§2.1 verify、§2.2 `/workbench`、§2.3 离线包、§3 验证、§4 未完成）、`docs/reviews/codex/r19-verify-samples-v131-model.md`、`docs/reviews/codex/r18-feature-supplement-report.md`（历史）、`docs/reviews/codex/r18-hint-samples-model.md`。
 - 评测口径/辅助：`eval/reports/p2-final-local.md`、`eval/reports/p0-model-repeat.md`、`eval/reports/hint-rubric.md`、`eval/reports/hint-rubric-scores.md`、`eval/reports/hint-rubric-scores-model.md`、`eval/reports/verify-small-sample.md`（修复前快照，保留）。
 - 复跑入口（只记录已有命令）：`.venv\Scripts\python.exe -m pytest -q`；`node scripts/e2e/smoke.mjs`；`node scripts/e2e/r18-features.mjs`；`.venv\Scripts\python.exe -m eval.harness.run`。本次文档轮未重新执行这些命令，数字按已落盘报告或指定复核事实引用。
+- 性能基准：`.venv\Scripts\python.exe scripts\bench.py`（默认临时服务、5 次 warmup + 30 次正式采样；数字与复跑表见 `docs/quality/perf-v1.3.1.md`）。
