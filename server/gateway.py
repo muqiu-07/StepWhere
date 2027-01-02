@@ -2,8 +2,9 @@
 
 The gateway is disabled unless ``DEEPSEEK_API_KEY`` is non-empty.  It sends
 one system message (the full DS-owned prompt file) and one JSON user message,
-uses a 20 second timeout, retries a failed request once, and returns ``None``
-on every terminal failure so callers can fall back locally.  Keys,
+uses a bounded total attempt budget, retries at most once when budget permits,
+opens a shared cooldown circuit after consecutive failures, and returns
+``None`` on every terminal failure so callers can fall back locally. Keys,
 authorization headers, raw provider responses, and exception bodies are never
 logged or returned.
 """
@@ -11,10 +12,12 @@ logged or returned.
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import socket
 import threading
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -25,6 +28,9 @@ DEFAULT_BASE_URL = "https://api.deepseek.com"
 DEFAULT_MODEL = "deepseek-chat"
 DEFAULT_MODEL_MODE = "auto"
 TIMEOUT_SECONDS = 20
+DEFAULT_MODEL_BUDGET_S = 25.0
+DEFAULT_MODEL_FAIL_THRESHOLD = 3
+DEFAULT_MODEL_COOLDOWN_S = 300.0
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
 PROMPT_NAMES = ("align", "localize", "hint", "verify")
 _FENCE_PATTERN = re.compile(
@@ -34,6 +40,8 @@ _FENCE_PATTERN = re.compile(
 
 _STATS_LOCK = threading.Lock()
 _STATS: dict[str, dict[str, Any]] = {}
+_CIRCUIT_FAILURES = 0
+_CIRCUIT_OPEN_UNTIL = 0.0
 
 
 def model_mode() -> str:
@@ -57,6 +65,60 @@ def model_enabled() -> bool:
 
 def default_model() -> str:
     return DEFAULT_MODEL
+
+
+def _number_setting(
+    name: str,
+    default: float,
+    *,
+    cast: type[int] | type[float],
+    allow_zero: bool,
+) -> int | float:
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
+    try:
+        value = cast(raw)
+    except ValueError:
+        return default
+    if not math.isfinite(value):
+        return default
+    if value < 0 or (value == 0 and not allow_zero):
+        return default
+    return value
+
+
+def _model_budget_seconds() -> float:
+    return float(
+        _number_setting(
+            "STEPWHERE_MODEL_BUDGET_S",
+            DEFAULT_MODEL_BUDGET_S,
+            cast=float,
+            allow_zero=False,
+        )
+    )
+
+
+def _model_fail_threshold() -> int:
+    return int(
+        _number_setting(
+            "STEPWHERE_MODEL_FAIL_THRESHOLD",
+            float(DEFAULT_MODEL_FAIL_THRESHOLD),
+            cast=int,
+            allow_zero=True,
+        )
+    )
+
+
+def _model_cooldown_seconds() -> float:
+    return float(
+        _number_setting(
+            "STEPWHERE_MODEL_COOLDOWN_S",
+            DEFAULT_MODEL_COOLDOWN_S,
+            cast=float,
+            allow_zero=True,
+        )
+    )
 
 
 def _new_prompt_stats() -> dict[str, Any]:
@@ -108,6 +170,52 @@ def _record_failure(prompt_name: str, category: str) -> None:
 reset_stats()
 
 
+def _reset_circuit() -> None:
+    """Reset process-local model circuit state for isolated tests."""
+
+    global _CIRCUIT_FAILURES, _CIRCUIT_OPEN_UNTIL
+    with _STATS_LOCK:
+        _CIRCUIT_FAILURES = 0
+        _CIRCUIT_OPEN_UNTIL = 0.0
+
+
+def _circuit_rejects(threshold: int) -> bool:
+    global _CIRCUIT_FAILURES, _CIRCUIT_OPEN_UNTIL
+    if threshold <= 0:
+        with _STATS_LOCK:
+            _CIRCUIT_FAILURES = 0
+            _CIRCUIT_OPEN_UNTIL = 0.0
+        return False
+    now = time.monotonic()
+    with _STATS_LOCK:
+        if _CIRCUIT_OPEN_UNTIL <= 0:
+            return False
+        if now < _CIRCUIT_OPEN_UNTIL:
+            return True
+        _CIRCUIT_FAILURES = 0
+        _CIRCUIT_OPEN_UNTIL = 0.0
+        return False
+
+
+def _record_circuit_success() -> None:
+    global _CIRCUIT_FAILURES, _CIRCUIT_OPEN_UNTIL
+    with _STATS_LOCK:
+        _CIRCUIT_FAILURES = 0
+        _CIRCUIT_OPEN_UNTIL = 0.0
+
+
+def _record_circuit_failure(threshold: int, cooldown_s: float) -> None:
+    global _CIRCUIT_FAILURES, _CIRCUIT_OPEN_UNTIL
+    with _STATS_LOCK:
+        if threshold <= 0:
+            _CIRCUIT_FAILURES = 0
+            _CIRCUIT_OPEN_UNTIL = 0.0
+            return
+        _CIRCUIT_FAILURES += 1
+        if _CIRCUIT_FAILURES >= threshold:
+            _CIRCUIT_OPEN_UNTIL = time.monotonic() + cooldown_s
+
+
 def _http_failure_category(status_code: int) -> str:
     if 400 <= status_code < 500:
         return f"http_4xx_{status_code}"
@@ -152,6 +260,7 @@ def _parse_model_content(content: str) -> tuple[dict[str, Any] | None, str | Non
 
 
 def _complete(prompt_name: str, user_payload: dict[str, Any]) -> dict[str, Any] | None:
+    started = time.monotonic()
     if not model_enabled():
         return None
     key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
@@ -159,6 +268,10 @@ def _complete(prompt_name: str, user_payload: dict[str, Any]) -> dict[str, Any] 
         return None
 
     _record_call(prompt_name)
+    failure_threshold = _model_fail_threshold()
+    if _circuit_rejects(failure_threshold):
+        _record_failure(prompt_name, "circuit_open")
+        return None
     prompt_path = PROMPTS_DIR / f"{prompt_name}.md"
     if not prompt_path.is_file():
         _record_failure(prompt_name, "prompt_missing")
@@ -190,8 +303,16 @@ def _complete(prompt_name: str, user_payload: dict[str, Any]) -> dict[str, Any] 
         ensure_ascii=False,
     ).encode("utf-8")
 
-    last_failure = "unknown_error"
-    for _attempt in range(2):
+    deadline = started + _model_budget_seconds()
+    last_failure = "timeout_or_network"
+    for attempt in range(2):
+        remaining = deadline - time.monotonic()
+        if attempt > 0 and remaining < 1.0:
+            break
+        attempt_timeout = min(
+            TIMEOUT_SECONDS,
+            max(remaining, 0.001),
+        )
         request = urllib.request.Request(
             endpoint,
             data=request_body,
@@ -202,7 +323,10 @@ def _complete(prompt_name: str, user_payload: dict[str, Any]) -> dict[str, Any] 
             method="POST",
         )
         try:
-            with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+            with urllib.request.urlopen(
+                request,
+                timeout=attempt_timeout,
+            ) as response:
                 raw_body = response.read().decode("utf-8")
         except urllib.error.HTTPError as exc:
             last_failure = _http_failure_category(exc.code)
@@ -235,9 +359,14 @@ def _complete(prompt_name: str, user_payload: dict[str, Any]) -> dict[str, Any] 
             last_failure = "bad_response_shape"
             continue
         _record_ok(prompt_name)
+        _record_circuit_success()
         return decoded
 
     _record_failure(prompt_name, last_failure)
+    _record_circuit_failure(
+        failure_threshold,
+        _model_cooldown_seconds(),
+    )
     return None
 
 

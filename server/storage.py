@@ -12,6 +12,7 @@ import logging
 import os
 import secrets
 import sqlite3
+import threading
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
@@ -35,6 +36,16 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 PRACTICE_CASE_IDS = {f"case_{number}" for number in range(901, 911)}
 PRACTICE_TOPIC_VALUES = {"limit", "derivative", "integral", "series"}
 PRACTICE_NOTICE = "离线演练示例：非评测夹具，练习记录仅存本机，不计入评测。"
+_WAL_LOCK = threading.Lock()
+
+
+class _Keeper:
+    def __init__(self, connection: sqlite3.Connection) -> None:
+        self.connection = connection
+        self.active = 0
+
+
+_KEEPERS: dict[Path, _Keeper] = {}
 
 
 def new_attempt_id() -> str:
@@ -72,21 +83,67 @@ def database_path() -> Path:
     return Path(__file__).resolve().parent / "data" / "stepwhere.sqlite3"
 
 
+def _retain_keeper(path: Path) -> None:
+    with _WAL_LOCK:
+        keeper = _KEEPERS.get(path)
+        if keeper is None:
+            connection = sqlite3.connect(path, check_same_thread=False)
+            try:
+                connection.execute("PRAGMA busy_timeout = 5000")
+                journal_mode = connection.execute(
+                    "PRAGMA journal_mode"
+                ).fetchone()[0]
+                if str(journal_mode).lower() != "wal":
+                    connection.execute("PRAGMA journal_mode = WAL")
+                # Materialize WAL/SHM and verify an immediate writer can start
+                # before request connections begin their own transactions.
+                connection.execute("BEGIN IMMEDIATE")
+                connection.commit()
+            except Exception:
+                connection.close()
+                raise
+            keeper = _Keeper(connection)
+            _KEEPERS[path] = keeper
+        keeper.active += 1
+
+
+def _release_keeper(path: Path) -> None:
+    with _WAL_LOCK:
+        keeper = _KEEPERS.get(path)
+        if keeper is None:
+            return
+        keeper.active -= 1
+        if keeper.active == 0:
+            del _KEEPERS[path]
+            try:
+                keeper.connection.close()
+            except sqlite3.Error:
+                pass
+
+
 @contextmanager
 def _connect() -> Iterator[sqlite3.Connection]:
     path = database_path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    connection = sqlite3.connect(path)
-    connection.row_factory = sqlite3.Row
-    connection.execute("PRAGMA foreign_keys = ON")
+    _retain_keeper(path)
+    connection: sqlite3.Connection | None = None
     try:
-        yield connection
-        connection.commit()
-    except Exception:
-        connection.rollback()
-        raise
+        connection = sqlite3.connect(path)
+        connection.row_factory = sqlite3.Row
+        connection.execute("PRAGMA busy_timeout = 5000")
+        connection.execute("PRAGMA foreign_keys = ON")
+        try:
+            yield connection
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
     finally:
-        connection.close()
+        try:
+            if connection is not None:
+                connection.close()
+        finally:
+            _release_keeper(path)
 
 
 def init_db() -> None:

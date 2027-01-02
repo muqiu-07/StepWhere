@@ -60,6 +60,11 @@ docker compose ps
 | `STEPWHERE_CORS_ORIGINS` | 开发默认两个 5173 来源 | 逗号分隔的允许来源；`*` 仅用于受控演示 |
 | `STEPWHERE_RATE_LIMIT_PER_MIN` | `30` | 每来源 IP 每分钟令牌桶配额，`0` 关闭 |
 | `STEPWHERE_DAILY_DIAGNOSE_LIMIT` | `1000` | 全进程每日 diagnose/retry 上限，`0` 关闭 |
+| `STEPWHERE_DAILY_WRITE_LIMIT` | `2000` | 全进程每日 POST/PUT `/api/**` 上限，`0` 关闭 |
+| `STEPWHERE_TRUSTED_PROXIES` | `127.0.0.1,::1` | 可信直连代理的 IP/CIDR 白名单；仅这些对端允许用 XFF 最后一段，空串不信任 |
+| `STEPWHERE_MODEL_BUDGET_S` | `25` | 单次模型补全全部尝试的总预算秒数，非法值回退默认 |
+| `STEPWHERE_MODEL_FAIL_THRESHOLD` | `3` | 连续失败的补全次数达到阈值后熔断，`0` 关闭 |
+| `STEPWHERE_MODEL_COOLDOWN_S` | `300` | 熔断后暂停模型尝试的秒数 |
 | `VITE_DEFAULT_API_BASE` | 空 | 前端构建时可选内置 API 地址；不设置时保持同源 |
 | `DEEPSEEK_API_KEY` | 空 | 仅从进程环境读取，不写入仓库或日志 |
 

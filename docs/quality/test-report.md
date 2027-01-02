@@ -47,6 +47,7 @@ R18 报告 §3 的历史界面断言仍保留：`smoke.mjs` 的 `practiceCases=1
 ### 3.4 CI 与模型口径样本
 
 - GitHub Actions 已实际通过两次 push run：**52090754958**（head `bd2435d`）与 **52301661692**（head `cc89bfa` / tag `r19`）；两次的 `backend-and-harness` 与 `frontend-build` 均 success。`E2E 未进 CI`。此前的本地 YAML 解析通过不再是主证据。
+- R21 已新增 `ruff==0.17.8` 与 `ruff.toml`，CI 的 `backend-and-harness` 在 pytest 前执行 `python -m ruff check server eval scripts tests`；本轮本地同命令 0 error（All checks passed）。该 R21 工作区尚未提交推送，新 CI 步骤的实际运行待下一次 push；既有两次成功 run 不代表已执行本步骤。
 - `docs/reviews/codex/r18-hint-samples-model.md` 的 13 条模型口径 hint 已导出；DS 辅助评分为 H1 13/13、H2 13/13、H3 13/13、三项全过 13/13（非盲、非金标、样本小；与本地 13 条仅并列、不比较优劣、不外推，不写不泄题已证明）。
 - verify 修复后：**local 12/12、model 12/12**（12 条构造样本；model 为单次、temperature 0，见 `docs/reviews/codex/r19-verify-samples-v131-model.md` 与 R19 报告 §2.1）。结构门禁使 4 条缺尾/断链直接返回 `incomplete`，模型不能覆盖；模型对“结构完整但内容错”的链仍直接采用模型 `result/reason`，未做交叉仲裁。`eval/reports/verify-small-sample.md` 与 `docs/reviews/codex/r18-verify-samples.md` 的 local 8/12、model 11/12 是**修复前快照**，保留不覆盖；12 条构造样本不构成准确率或质量结论。
 
@@ -73,8 +74,8 @@ R18 报告 §3 的历史界面断言仍保留：`smoke.mjs` 的 `practiceCases=1
 ## 5. 已知缺陷与局限
 
 1. **verify 仲裁与准确率边界**：R19 修复后 local 12/12、model 12/12（构造样本，单次）。模型对“结构完整但内容错”的链仍直接采用模型返回的 `result`/`reason`，未做交叉仲裁；模型没见过的样本、真实用户重写、verify 准确率/质量仍不能据此评价。旧 8/12、11/12 仅为修复前快照。
-2. **限流状态**：令牌桶与每日计数在单进程内存，当前 Compose 为单 worker，多 worker/多实例不共享；`X-Forwarded-For` 在直连对端为私有/环回时被信任，私网直连可伪造最后一段绕过按 IP 桶（每日全局上限仍有效）；部署手册已补风险说明，未做代码收紧。
-3. **模型波动**：`temperature 0` 下模型三次类型一致为 11/13→9/13→9/13；真实模型失败回退未触发（仅离线 mock）。13 条模型 hint 的 H1/H2/H3 13/13 只是 DS 非盲单评、自建小样本、非金标，不能外推整体质量；模型 verify 对未见样本未验证。
+2. **限流与代理信任状态**：令牌桶、每日诊断上限、每日写请求上限都在单进程内存，当前 Compose 为单 worker，多 worker/多实例不共享。XFF 仅当直连 peer 命中 `STEPWHERE_TRUSTED_PROXIES`（默认仅 `127.0.0.1,::1`；空串表示全部不信任）时采用最后一段；默认不再信任 `10/8`、`172.16/12`、`192.168/16` 等私网 peer。容器经 Caddy 访问时 peer 是容器网络地址，部署者需显式配置实际代理 CIDR，否则不会采用客户端 XFF、按 IP 桶会落在反代地址上。写每日上限 `STEPWHERE_DAILY_WRITE_LIMIT` 默认对 POST/PUT `/api/**` 计 2000 次，与默认 1000 次 diagnose/retry 上限独立叠加，任一超限返回 429；`/api/health` 与 `/health` 豁免。
+3. **模型波动**：`temperature 0` 下模型三次类型一致为 11/13→9/13→9/13；真实模型失败回退未触发（仅离线 mock）。13 条模型 hint 的 H1/H2/H3 13/13 只是 DS 非盲单评、自建小样本、非金标，不能外推整体质量；模型 verify 对未见样本未验证。R21 增加单次补全总预算 `STEPWHERE_MODEL_BUDGET_S=25` 秒、连续失败阈值 `STEPWHERE_MODEL_FAIL_THRESHOLD=3`、冷却 `STEPWHERE_MODEL_COOLDOWN_S=300` 秒的进程内熔断，仅在 mock 测试验证；不改变 prompt 或模型选择，真实模型调用及熔断触发后的服务效果未测。
 4. **离线包体积**：v1.3.1 exe 41,122,287 B（约 41.1 MB）、zip 40,731,254 B；较 v1.3.0 精简但仍较大，具体压缩构成未做专项分析。当前机器无 Python PATH 冒烟通过，其他 Windows 未测。
 5. **`/workbench`**：真实接口已做（R19，`app/src/pages/workbench-page.vue` + `/workbench` 路由，五步链路含变式卡；E2E `case_001` 走通），但**真机未测**；不得写成已真机验证或替换既有五页。
 6. **文档/打包小项**：随包 quickstart 已随 v1.3.1 打包替换为 `StepWhere-Offline-win64-v1.3.1.zip` 文件名的说明（仓库内为当前版本名）；仓库 `docs/offline/quickstart.md` 的 L7 同步为该文件名。脱敏已完成（`bd2435d`）：历史 3 份 CODEX 报告已脱敏，全仓扫描 0 命中，提交前复核。
