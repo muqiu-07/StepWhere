@@ -28,7 +28,7 @@
 - **对应评分项**：软件技术（性能、数据流量）与软件工程质量（软件质量）。
 - **章节骨架**：1 环境与版本；2 测试范围与未验证项；3 功能验证（pytest/E2E/harness）；4 性能与数据流量；5 已知缺陷和局限。
 - **可直接搬的素材**：`docs/quality/test-report.md`（本轮草稿）、`docs/reviews/codex/r19-residual-fixes-report.md`、`docs/reviews/codex/r19-verify-samples-v131-model.md`、`docs/reviews/codex/r18-feature-supplement-report.md` §3、§5、§7、§8、§10（历史）、`eval/reports/hint-rubric-scores-model.md`、`eval/reports/p0-model-repeat.md`（旧 `eval/reports/verify-small-sample.md` 为修复前快照）。
-- **待补 / 待办**：verify 修复后 12 条构造样本 local/model 均 12/12（单次、非准确率；模型对结构完整但内容错无仲裁，verify 准确率未评）；v1.3.1 APK 真机、其他 Windows、Docker/公网/4G 未测；真实用户与 4.4/4.5 未测；性能为本地回环单进程 v1.3.0 时点，v1.3.1 未复测，不能写公网 SLA；test-report 定稿前补环境截图/原始输出归档。
+- **待补 / 待办**：verify 修复后 12 条构造样本 local/model 均 12/12（单次、非准确率；模型对结构完整但内容错无仲裁，verify 准确率未评）；v1.3.1 APK 真机、其他 Windows、Docker/公网/4G 未测；真实用户与 4.4/4.5 未测；性能为 v1.3.1 四轮本地回环实测（区间/中位见 perf-v1.3.1.md），非 SLA；模型路径未测；test-report 定稿前补环境截图/原始输出归档。
 
 ## ⑤ UI 原型 / 截图说明
 
